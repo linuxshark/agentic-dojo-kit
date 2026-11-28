@@ -1,6 +1,15 @@
-# agentic-dojo-kit
+<p align="center">
+  <img src="docs/assets/dojo-ninja.svg" alt="Mascota de dojo-dev-kit: un ninja encapuchado con el kanji 道" width="180">
+</p>
 
-Kit para trabajar con teams de agentes de Claude Code en cualquier repositorio.
+<h1 align="center">agentic-dojo-kit</h1>
+
+<p align="center">
+  Kit para trabajar con teams de agentes de Claude Code en cualquier repositorio.<br>
+  <a href="https://linuxshark.github.io/dojo/">Portal del kit</a> ·
+  <a href="https://linuxshark.github.io/dojo/arquitectura/#/dojo-dev-kit/0">Diagrama interactivo</a> ·
+  <a href="docs/adoptar.md">Adoptarlo</a>
+</p>
 
 > **Estado:** el kit trae **un plugin, `dojo-dev-kit`**, con el team de agentes, la skill que lleva el paquete de
 > principio a fin, un panel al lado del chat y un hook que impide que los agentes commiteen o desplieguen. El motor del
@@ -44,7 +53,7 @@ Gate: sin veredicto · thermos: sin veredicto · anti-slop: igual
 
 ## Arquitectura
 
-[![Arquitectura de dojo-dev-kit, paso a paso](docs/arquitectura/arquitectura.gif)](https://linuxshark.github.io/agentic-dojo-kit/arquitectura/)
+[![Arquitectura de dojo-dev-kit, paso a paso](docs/arquitectura/arquitectura.gif)](https://linuxshark.github.io/dojo/arquitectura/#/dojo-dev-kit/0)
 
 En seis pasos: la persona dueña aprueba un plan; el lead (sesión principal) lo lleva con la skill
 `implementa-paquete`; el team trabaja las tasks `T<N>`; el hook `proteger.mjs` corta `git commit`/`git push`; la
@@ -61,8 +70,8 @@ revisión y el gate escriben el estado con `estado.mjs`; el panel avisa «te toc
 
 La versión interactiva (pasos, pausa, exportar SVG/PNG) está en
 [`docs/arquitectura/index.html`](docs/arquitectura/index.html) y, publicada, en
-<https://linuxshark.github.io/agentic-dojo-kit/arquitectura/>. Ese enlace solo funciona con GitHub Pages activado
-sobre la rama `main` y la carpeta `/docs` (Settings → Pages). En local hay que servirla, porque los módulos no cargan
+<https://linuxshark.github.io/dojo/arquitectura/>, dentro del portal del kit (el sitio de LinuxShark sirve una copia
+del build; al regenerar el diagrama, vuelve a copiar `docs/arquitectura/` a `dojo/arquitectura/` de ese repo). En local hay que servirla, porque los módulos no cargan
 con `file://`: `cd docs/arquitectura && python3 -m http.server` y abre `http://127.0.0.1:8000/`. Añade `?tema=claro`
 a la URL para verla en claro.
 
