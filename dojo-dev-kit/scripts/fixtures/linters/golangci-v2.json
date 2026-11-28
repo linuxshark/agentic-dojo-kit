@@ -1,0 +1,38 @@
+{
+  "Issues": [
+    {
+      "FromLinter": "govet",
+      "Text": "printf: fmt.Sprintf format %d has arg nombre of wrong type string",
+      "Severity": "",
+      "SourceLines": ["\treturn fmt.Sprintf(\"%d\", nombre)"],
+      "Pos": { "Filename": "internal/saludo/saludo.go", "Offset": 150, "Line": 8, "Column": 9 },
+      "ExpectNoLint": false,
+      "ExpectedNoLintLinter": ""
+    },
+    {
+      "FromLinter": "ineffassign",
+      "Text": "ineffectual assignment to total",
+      "Severity": "",
+      "SourceLines": ["\ttotal := 0"],
+      "Pos": { "Filename": "internal/saludo/suma.go", "Offset": 60, "Line": 5, "Column": 2 },
+      "ExpectNoLint": false,
+      "ExpectedNoLintLinter": ""
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func `viejo` is unused",
+      "Severity": "",
+      "SourceLines": ["func viejo() {}"],
+      "Pos": { "Filename": "internal/saludo/suma.go", "Offset": 200, "Line": 12, "Column": 6 },
+      "ExpectNoLint": false,
+      "ExpectedNoLintLinter": ""
+    }
+  ],
+  "Report": {
+    "Linters": [
+      { "Name": "govet", "Enabled": true },
+      { "Name": "ineffassign", "Enabled": true },
+      { "Name": "unused", "Enabled": true }
+    ]
+  }
+}

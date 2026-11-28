@@ -1,0 +1,30 @@
+{
+  "Issues": [
+    {
+      "FromLinter": "errcheck",
+      "Text": "Error return value of `f.Close` is not checked",
+      "Severity": "",
+      "SourceLines": ["\tf.Close()"],
+      "Replacement": null,
+      "Pos": { "Filename": "internal/almacen/archivo.go", "Offset": 412, "Line": 23, "Column": 9 },
+      "ExpectNoLint": false,
+      "ExpectedNoLintLinter": ""
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "SA4006: this value of `err` is never used",
+      "Severity": "",
+      "SourceLines": ["\tvalor, err := leer()"],
+      "Replacement": null,
+      "Pos": { "Filename": "cmd/servidor/main.go", "Offset": 801, "Line": 40, "Column": 9 },
+      "ExpectNoLint": false,
+      "ExpectedNoLintLinter": ""
+    }
+  ],
+  "Report": {
+    "Linters": [
+      { "Name": "errcheck", "Enabled": true, "EnabledByDefault": true },
+      { "Name": "staticcheck", "Enabled": true, "EnabledByDefault": true }
+    ]
+  }
+}

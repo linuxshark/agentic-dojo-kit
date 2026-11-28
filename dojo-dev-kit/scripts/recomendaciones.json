@@ -1,0 +1,105 @@
+[
+  {
+    "id": "thermos",
+    "cuando": {
+      "tipo": "siempre",
+      "si": {
+        "thermos": "falta"
+      }
+    },
+    "motivo": "Los dos revisores thermo necesitan sus skills; no están en el proyecto ni en la instalación global.",
+    "fuente": "https://github.com/cursor/plugins",
+    "accion": "Instalar thermos en el proyecto (ver «thermos» en la skill de adopción).",
+    "corto": {
+      "nombre": "thermos",
+      "resumen": "revisión de cierre"
+    }
+  },
+  {
+    "id": "maquina:anti-slop",
+    "cuando": {
+      "tipo": "lenguaje",
+      "valores": [
+        "javascript",
+        "typescript"
+      ]
+    },
+    "motivo": "Proyecto JS/TS: anti-slop (oxlint) da una máquina con trinquete. Si hay eslint, quedan dos linters conviviendo y eslint sigue como está, sin trinquete.",
+    "fuente": "https://github.com/dmmulroy/anti-slop",
+    "accion": "Ofrecer la skill install-anti-slop; si no está instalada, mostrar `npx skills add dmmulroy/anti-slop --skill install-anti-slop` y pedir a la persona que lo corra. Luego trinquete con adaptador oxlint.",
+    "linter": "oxlint",
+    "corto": {
+      "nombre": "anti-slop (oxlint)",
+      "resumen": "la máquina en JS/TS",
+      "conLinter": {
+        "eslint": "convive con eslint"
+      }
+    }
+  },
+  {
+    "id": "maquina:ruff",
+    "cuando": {
+      "tipo": "lenguaje",
+      "valores": [
+        "python"
+      ]
+    },
+    "motivo": "Proyecto Python: ruff es la máquina con trinquete.",
+    "fuente": "https://github.com/astral-sh/ruff",
+    "accion": "Trinquete con adaptador ruff.",
+    "linter": "ruff",
+    "accionSinLinter": "Recomendar instalar ruff como dependencia de desarrollo según el gestor detectado (uv: `uv add --dev ruff`; poetry: `poetry add --group dev ruff`; pip: `pip install ruff`) y luego el trinquete con adaptador ruff.",
+    "corto": {
+      "nombre": "ruff + trinquete",
+      "resumen": "la máquina en Python"
+    }
+  },
+  {
+    "id": "maquina:golangci-lint",
+    "cuando": {
+      "tipo": "lenguaje",
+      "valores": [
+        "go"
+      ]
+    },
+    "motivo": "Proyecto Go: golangci-lint es la máquina con trinquete.",
+    "fuente": "https://github.com/golangci/golangci-lint",
+    "accion": "Trinquete con adaptador golangci-lint.",
+    "linter": "golangci-lint",
+    "accionSinLinter": "Recomendar instalar golangci-lint (https://golangci-lint.run/welcome/install/) y crear un `.golangci.yml` mínimo (el de `crear`, mostrado como diff y escrito solo si se acepta); luego el trinquete con adaptador golangci-lint.",
+    "crearSinLinter": {
+      "ruta": ".golangci.yml",
+      "contenido": "version: \"2\"\nlinters:\n  default: standard\n"
+    },
+    "corto": {
+      "nombre": "golangci-lint + trinquete",
+      "resumen": "la máquina en Go"
+    }
+  },
+  {
+    "id": "maquina:ninguna",
+    "cuando": {
+      "tipo": "sin-maquina"
+    },
+    "motivo": "Hay lenguajes (ver `lenguajes`) sin linter soportado por el trinquete, o ningún lenguaje reconocido.",
+    "fuente": null,
+    "accion": "Informar «sin máquina» para esos lenguajes: su máquina es el linter que declare `## Comandos`, sin trinquete; si no hay, qa lo reporta como «no configurado».",
+    "corto": {
+      "nombre": "",
+      "resumen": "sin máquina soportada"
+    }
+  },
+  {
+    "id": "trinquete:baseline",
+    "cuando": {
+      "tipo": "trinquete-sin-baseline"
+    },
+    "motivo": "Hay objetivos del trinquete sin baseline.",
+    "fuente": null,
+    "accion": "Correr `node scripts/trinquete.mjs --actualizar` para fijar la deuda heredada como baseline.",
+    "corto": {
+      "nombre": "trinquete",
+      "resumen": "falta el baseline"
+    }
+  }
+]

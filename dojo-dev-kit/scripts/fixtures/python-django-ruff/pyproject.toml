@@ -1,0 +1,16 @@
+[project]
+name = "pedidos"
+version = "0.1.0"
+dependencies = [
+    "Django>=5.0",
+    "psycopg[binary]>=3.2",  # base de datos
+]
+
+[project.scripts]
+pedidos = "pedidos.cli:main"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F"]

@@ -1,0 +1,54 @@
+{
+  "diagnostics": [
+    {
+      "message": "Variable 'contador' is declared but never used. Unused variables should start with a '_'.",
+      "code": "eslint(no-unused-vars)",
+      "severity": "error",
+      "causes": [],
+      "url": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-unused-vars.html",
+      "help": "Consider removing this declaration.",
+      "filename": "src/lib/contador.ts",
+      "labels": [
+        { "label": "'contador' is declared here", "span": { "offset": 112, "length": 8, "line": 7, "column": 9 } }
+      ],
+      "related": []
+    },
+    {
+      "message": "Unexpected console statement.",
+      "code": "eslint(no-console)",
+      "severity": "warning",
+      "causes": [],
+      "url": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-console.html",
+      "help": "Delete this console statement.",
+      "filename": "src/lib/contador.ts",
+      "labels": [{ "span": { "offset": 140, "length": 11, "line": 9, "column": 3 } }],
+      "related": []
+    },
+    {
+      "message": "Comment restates the code.",
+      "code": "anti-slop(no-obvious-comment)",
+      "severity": "error",
+      "causes": [],
+      "url": "https://example.invalid/reglas/no-obvious-comment",
+      "help": "Remove the comment.",
+      "filename": "src/routes/inicio.ts",
+      "labels": [{ "span": { "offset": 20, "length": 30, "line": 2, "column": 1 } }],
+      "related": []
+    },
+    {
+      "message": "Unexpected empty block statement.",
+      "code": "eslint(no-empty)",
+      "severity": "error",
+      "causes": [],
+      "url": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-empty.html",
+      "help": "Remove this block or add a comment inside it.",
+      "filename": "src/routes/inicio.ts",
+      "labels": [{ "span": { "offset": 300, "length": 2, "line": 14, "column": 17 } }],
+      "related": []
+    }
+  ],
+  "number_of_files": 12,
+  "number_of_rules": 140,
+  "threads_count": 8,
+  "start_time": 0.0123
+}

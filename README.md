@@ -1,23 +1,25 @@
 # agentic-dojo-kit
 
-Kit en construcción para trabajar con teams de agentes de Claude Code en cualquier repositorio.
+Kit para trabajar con teams de agentes de Claude Code en cualquier repositorio.
 
-> **Estado:** hoy el kit trae **una sola pieza: `panel/`**, un mod de Claude Code que muestra, al lado del chat, cómo
-> va el team y te avisa cuando te toca intervenir. El gate, los agentes, la skill `implementa-paquete`, las
-> plantillas y el ejemplo **todavía no existen**: están en diseño ([Hoja de ruta](#hoja-de-ruta)). Para usar el
-> panel hoy, el gate, los agentes y la revisión los pones tú.
+> **Estado:** el kit trae **un plugin, `dojo-dev-kit`**, con el team de agentes, la skill que lleva el paquete de
+> principio a fin, un panel al lado del chat y un hook que impide que los agentes commiteen o desplieguen. El motor del
+> gate, la selección por dominios, el ejemplo y la CI **todavía no existen** ([Hoja de ruta](#hoja-de-ruta)): el gate
+> lo pone tu proyecto.
 
 ## Qué resuelve
 
-Cuando un team de agentes implementa un paquete, el chat se llena rápido y es fácil perderse dos cosas:
+Cuando un team de agentes implementa un paquete, hacen falta tres cosas que cada proyecto termina copiando a mano (y
+las copias se desvían):
 
-- **¿Me necesitan?** Un agente espera un permiso, te hace una pregunta, hay un cambio irreversible por aprobar o ya
-  toca commitear.
-- **¿Van bien?** En qué fase está el paquete, cuántas tasks hay hechas por dominio, qué dijeron el gate y la
-  revisión.
+- **Un team que no asuma tu stack.** Agentes de backend, frontend, QA, seguridad y despliegue que leen tu stack y tus
+  comandos del `CLAUDE.md` de tu proyecto en vez de traerlos escritos.
+- **Una secuencia fija.** Plan → tasks con TDD y revisión de QA → thermos → gate → informe, con una compuerta para los
+  cambios irreversibles y la regla de que solo la persona dueña commitea.
+- **Saber si te necesitan sin leer el chat.** Un agente espera un permiso, te hace una pregunta, hay un cambio
+  irreversible por aprobar o ya toca commitear.
 
-El panel responde las dos sin que tengas que leer el chat, y te avisa con toast, sonido y, si quieres, notificación
-push.
+El panel responde lo último y te avisa con toast, sonido y, si quieres, notificación push:
 
 ```
 Paquete: carrito · fase: Tasks                                       27:05
@@ -29,11 +31,26 @@ Agentes  ✻ backend (idle 4 min) · ✻ qa (idle 1 min)
 Gate: sin veredicto · thermos: sin veredicto · anti-slop: igual
 ```
 
+## Qué trae el plugin
+
+| Pieza | Qué hace | Cómo se usa |
+|---|---|---|
+| Agentes `backend`, `frontend`, `qa`, `security`, `deployment` | Implementan, revisan y preparan el despliegue. `qa` es la única fuente del flujo de revisión | Tipo de agente `dojo-dev-kit:<rol>` |
+| Skill `implementa-paquete` | Arma solo los roles que pide el plan y lo lleva hasta el informe de cierre | «activa el team e implementa <plan>» o `/dojo-dev-kit:implementa-paquete <plan>` |
+| Skill `adoptar` | Detecta el stack de tu repo, recomienda solo lo que corresponde y deja el kit configurado con tu confirmación | «adopta el kit» o `/dojo-dev-kit:adoptar` |
+| Panel del paquete | Fase, avance por dominio, agentes y alertas al lado del chat. Apagado por defecto | «… con el mod» al final del prompt, o `/panel on` |
+| Hook de protección | Bloquea `git commit`, `git push`, `git tag` y despliegues hechos desde Claude Code | Automático en proyectos con `.claude/dojo/` |
+| `extras/thermos/` | Los dos revisores que pide thermos, para copiar a tu proyecto | Ver [`docs/adoptar.md`](docs/adoptar.md#5-thermos-y-sus-revisores-opcional) |
+
 ## Arquitectura
 
-![Arquitectura del panel del paquete](docs/diagramas/arquitectura.png)
+[![Arquitectura de dojo-dev-kit, paso a paso](docs/arquitectura/arquitectura.gif)](https://linuxshark.github.io/agentic-dojo-kit/arquitectura/)
 
-- El mod (`panel/`) observa la sesión de Claude Code a través de hooks: agentes, permisos, preguntas, tools y tasks.
+En seis pasos: la persona dueña aprueba un plan; el lead (sesión principal) lo lleva con la skill
+`implementa-paquete`; el team trabaja las tasks `T<N>`; el hook `proteger.mjs` corta `git commit`/`git push`; la
+revisión y el gate escriben el estado con `estado.mjs`; el panel avisa «te toca commitear» y la persona dueña commitea.
+
+- El mod (`dojo-dev-kit/`) observa la sesión de Claude Code a través de hooks: agentes, permisos, preguntas, tools y tasks.
   `register.tsx` es el único módulo con efectos. La lógica (modelo observado, lectura del plan, fase y alertas) vive
   en módulos puros y testeados.
 - Lo que el mod no puede observar en vivo (veredicto del gate, resultado de la revisión, cambios irreversibles) lo
@@ -42,78 +59,101 @@ Gate: sin veredicto · thermos: sin veredicto · anti-slop: igual
 - Un veredicto ausente se dibuja `sin veredicto`, nunca verde. «Te toca commitear» exige que el gate esté verde, que
   la revisión no tenga problemas abiertos y que la huella del árbol coincida con la de ambos veredictos.
 
-La versión interactiva del diagrama está en [`docs/diagramas/arquitectura.html`](docs/diagramas/arquitectura.html)
-(descárgala y ábrela en el navegador). Se genera con [archify](https://github.com/tt-a1i/archify) a partir de
-[`arquitectura.json`](docs/diagramas/arquitectura.json).
+La versión interactiva (pasos, pausa, exportar SVG/PNG) está en
+[`docs/arquitectura/index.html`](docs/arquitectura/index.html) y, publicada, en
+<https://linuxshark.github.io/agentic-dojo-kit/arquitectura/>. Ese enlace solo funciona con GitHub Pages activado
+sobre la rama `main` y la carpeta `/docs` (Settings → Pages). En local hay que servirla, porque los módulos no cargan
+con `file://`: `cd docs/arquitectura && python3 -m http.server` y abre `http://127.0.0.1:8000/`. Añade `?tema=claro`
+a la URL para verla en claro.
+
+### Regenerar el diagrama
+
+La fuente es [`docs/arquitectura/dojo-dev-kit.json`](docs/arquitectura/dojo-dev-kit.json), una lección de
+[arch-explainer](https://github.com/linuxshark/arch-explainer) (diagramas isométricos animados por pasos). Desde un
+clon de arch-explainer, con `KIT` apuntando a este repo:
+
+```bash
+npm install
+rm -rf "$KIT/docs/arquitectura/index.html" "$KIT/docs/arquitectura/assets"
+LECCION="$KIT/docs/arquitectura/dojo-dev-kit.json" TEMA=oscuro npm run build -- --outDir "$KIT/docs/arquitectura"
+```
+
+Para volver a grabar el GIF (requiere ffmpeg y Playwright con Chromium, ver el README de arch-explainer):
+
+```bash
+(cd "$KIT/docs/arquitectura" && python3 -m http.server 8000) &
+node scripts/grabar-gif.mjs http://127.0.0.1:8000/ dojo-dev-kit "$KIT/docs/arquitectura/arquitectura.gif" 1000 80 30
+```
 
 ## Requisitos
 
+Imprescindibles:
+
 - Claude Code 2.1.332 o superior.
 - `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` y teammates en proceso (los que corren en paneles propios de tmux no se
-  ven).
-- Node 22 o superior para `estado.mjs` (sin dependencias npm).
+  ven en el panel).
+- Node 22 o superior para el hook y `estado.mjs` (sin dependencias npm).
+- git.
 
-## Integrarlo en tu repositorio
+Opcionales, de terceros (el kit no los redistribuye; los instalas tú):
 
-El kit no se copia entero a tu proyecto. El mod se carga desde este repo y en tu repo solo vive `estado.mjs`.
+- **thermos**, para la revisión de cierre del paquete. Sin él, la skill lo dice en el informe y sigue.
+- **La máquina** según el stack: anti-slop (oxlint) en JS/TS, ruff en Python, golangci-lint en Go, con el trinquete
+  del kit contra un baseline. En otros stacks no hay máquina con trinquete; `qa` usa el lint de `## Comandos` o lo
+  reporta como «no configurado».
 
-### 1. Clona el kit y carga el mod
+De dónde viene cada uno: ver [Créditos](#créditos).
 
-```bash
-git clone https://github.com/linuxshark/agentic-dojo-kit.git
+## Instalación
+
+```
+/plugin marketplace add linuxshark/agentic-dojo-kit
+/plugin install dojo-dev-kit@agentic-dojo-kit
 ```
 
-- Para una sesión: `claude --plugin-dir <ruta>/agentic-dojo-kit/panel`
-- Para siempre (recomendado): en `~/.claude/settings.json`, dentro de `env`:
+Desde la terminal: `claude plugin marketplace add linuxshark/agentic-dojo-kit` y
+`claude plugin install dojo-dev-kit@agentic-dojo-kit`. Para desarrollar el kit desde un clon:
+`claude --plugin-dir <ruta>/agentic-dojo-kit/dojo-dev-kit`.
 
-  ```json
-  "CLAUDE_CODE_PLUGIN_DIRS": "<ruta absoluta>/agentic-dojo-kit/panel"
-  ```
+Instalado, el panel está **apagado** y el hook no hace nada hasta que el proyecto tenga `.claude/dojo/`: tus sesiones
+funcionan igual que antes.
 
-  Si cargas varios mods, separa las rutas con `:`.
+## Adoptar en tu repo
 
-Instalado, el mod está **apagado**: tus sesiones funcionan igual que antes.
+Con el plugin instalado, abre una sesión en tu repo y escribe:
 
-### 2. Copia `estado.mjs` a tu proyecto
-
-```bash
-cp <ruta>/agentic-dojo-kit/panel/scripts/estado.mjs scripts/estado.mjs
-echo ".claude/estado-paquete.json" >> .gitignore
+```
+/dojo-dev-kit:adoptar
 ```
 
-Puedes copiar también `estado.test.mjs` para correrlo en tu CI. Si actualizas el kit, vuelve a copiar el archivo.
+La skill detecta tu stack (lenguajes, frameworks, gestores, linters, comandos y CI), te muestra un resumen, recomienda
+solo lo que corresponde con la fuente original de cada herramienta y te pregunta en una tanda qué aceptas. Con tu
+confirmación crea `.claude/dojo/`, copia los scripts del kit con su versión, instala thermos desde su fuente,
+configura el trinquete de «la máquina» y propone las secciones del `CLAUDE.md` que te faltan (nunca toca las que ya
+tienes). No commitea: el informe final dice qué commitear. Repetirla solo ofrece lo pendiente: lo que cambió y lo que
+rechazaste antes (se vuelve a ofrecer; no se guarda ningún «no»).
 
-### 3. Llámalo desde tu gate
+Lo que queda en tu proyecto (el plugin no se edita):
 
-Tu gate (un script de bash, un `Makefile`, un job de CI…) avisa al panel en cada etapa. Un fallo de `estado.mjs`
-nunca debe cambiar el resultado del gate, así que termina cada llamada con `|| true`:
+- `.claude/dojo/`: marca el proyecto como adoptado (activa el hook). Opcionalmente `proteger.json` para ampliar o
+  recortar la lista de comandos bloqueados, `<rol>.md` con notas para un solo rol, y `trinquete.json` +
+  `trinquete-baseline.json` si configuraste la máquina.
+- Seis secciones en tu `CLAUDE.md`: `## Stack`, `## Comandos`, `## Despliegue`, `## Archivos sensibles`,
+  `## Irreversibles` y `## Documentos del paquete`. Si falta una, el agente lo dice y no inventa.
+- `scripts/estado.mjs` (si quieres el panel) y `scripts/trinquete.mjs` (si configuraste la máquina), copiados del
+  plugin con marca de versión.
+- Tu gate, que avisa al panel con `estado.mjs` en cada capa.
+- thermos y sus dos revisores en `.claude/agents/`, si los usas.
 
-```bash
-node scripts/estado.mjs gate-inicio --modo plan --plan docs/carrito/plan.md || true
+Qué hace la skill paso a paso, el procedimiento manual sin ella, la plantilla de las secciones y cómo migrar un
+`.claude/agents/` que ya tenías: [`docs/adoptar.md`](docs/adoptar.md).
 
-node scripts/estado.mjs gate-capa --id unit --nombre "tests unitarios" --estado corriendo || true
-npm test && r=verde || r=roja
-node scripts/estado.mjs gate-capa --id unit --nombre "tests unitarios" --estado "$r" || true
-
-node scripts/estado.mjs gate-fin --estado verde || true   # o rojo
-```
-
-Después de la revisión de código, el lead registra el resultado:
-
-```bash
-node scripts/estado.mjs thermos --plan docs/carrito/plan.md --criticos 0 --importantes 0 --menores 2
-```
-
-`--modo` vale `plan`, `todo`, `diff` o `parcial`; solo `plan` y `todo` habilitan el commit. Un `--plan` distinto del
-guardado reinicia el archivo, así que los paquetes no se mezclan. El contrato completo (todos los subcomandos, el
-formato del JSON y la variable `ESTADO_PAQUETE`) está en [`panel/README.md`](panel/README.md#archivo-de-estado).
-
-### 4. Escribe el plan con las convenciones que el panel lee
+## El plan que lee el team
 
 ```markdown
 # Carrito · Plan
 
-Dominios: pedidos, pagos · Equipo: backend, frontend
+Dominios: pedidos, pagos · Equipo: backend, qa · Irreversibles: ninguno
 
 ## Task 1 — Calcular el total [backend]
 
@@ -122,39 +162,36 @@ Dominios: pedidos, pagos · Equipo: backend, frontend
 Dominios: correo
 ```
 
-- El encabezado declara `Dominios: a, b · …`. Una task que toca otros dominios los declara en su propia línea.
+- El encabezado declara `Dominios`, `Equipo` (los roles que entran), `Irreversibles` y, si hace falta, `Rama`. Una
+  task que toca otros dominios los declara en su propia línea.
 - El team titula sus tasks `T<N> — …`, igual que «## Task N» del plan. Las demás se cuentan como «sin dominio».
 - Cuando QA rechaza una task, la reabre con `TaskUpdate status: in_progress`. Si una task se reabre dos veces, el
   panel avisa.
 
-### 5. Enciéndelo
-
-Termina el prompt con la frase exacta **«con el mod»**:
+Para arrancar:
 
 ```
 activa el team e implementa docs/carrito/plan.md con el mod
 ```
 
-O usa `/panel on`. Se apaga con `/panel off` o al cerrar la sesión. El plan en curso se toma de la ruta `.md` del
-prompt.
+«con el mod» enciende el panel (también `/panel on`; se apaga con `/panel off` o al cerrar la sesión).
 
-## Ciclo de trabajo que el panel supone
+## Ciclo de un paquete
 
-Estas son las fases que el panel dibuja. El kit no trae todavía los agentes, la skill ni el gate que las ejecutan:
-hoy salen de tu propia configuración de Claude Code y de tu proyecto.
+La secuencia vive solo en la skill `implementa-paquete`; el flujo de revisión, solo en el agente `qa`.
 
 1. **Plan:** la persona dueña aprueba un plan con tasks, dominios y equipo.
-2. **Tasks:** el lead activa el team; cada agente toma sus tasks y QA revisa.
-3. **Revisión:** anti-slop (opcional) y thermos revisan el cambio; el lead registra el resultado con `estado.mjs`.
-4. **Gate:** corre las capas del proyecto y escribe su veredicto.
-5. **Informe:** con gate verde vigente y revisión sin problemas abiertos, el panel avisa «te toca commitear». La
-   persona dueña revisa y commitea.
+2. **Tasks:** el lead arma solo los roles del plan; cada task va con TDD y QA la revisa. Un cambio irreversible va
+   solo, se ensaya en un entorno desechable y espera la aprobación explícita de la persona dueña.
+3. **Revisión:** la máquina (si está configurada) y thermos revisan el cambio; el lead registra el resultado con
+   `estado.mjs`.
+4. **Gate:** el gate de tu proyecto corre una vez y escribe su veredicto.
+5. **Informe:** con gate verde vigente y thermos sin problemas abiertos, el panel avisa «te toca commitear». La
+   persona dueña revisa y commitea desde su terminal.
 
-thermos y anti-slop son herramientas de terceros. El kit no las redistribuye.
+## Opciones del panel
 
-## Opciones del mod
-
-En la configuración del plugin (`panel-paquete`):
+En la configuración del plugin (`dojo-dev-kit`):
 
 | Opción | Defecto | Qué hace |
 |---|---|---|
@@ -164,21 +201,36 @@ En la configuración del plugin (`panel-paquete`):
 ## Desarrollo
 
 ```bash
-claude plugin test panel                    # tests del mod
-claude plugin validate panel
-node --test panel/scripts/estado.test.mjs   # tests de estado.mjs
-node panel/scripts/generar-aviso.mjs        # regenera panel/assets/aviso.wav
+claude plugin test dojo-dev-kit                    # tests del panel
+claude plugin validate dojo-dev-kit
+node --test dojo-dev-kit/scripts/*.test.mjs dojo-dev-kit/hooks/proteger.test.mjs
+node dojo-dev-kit/scripts/generar-aviso.mjs        # regenera dojo-dev-kit/assets/aviso.wav
 ```
 
 ## Hoja de ruta
 
-En diseño, todavía no incluido:
+Pieza 2, en diseño:
 
-- Motor del gate en Node (`scripts/gate.mjs`) que lee las capas desde JSON y selecciona qué correr según los dominios
-  del plan y del diff. Un archivo sin dominio corre todo.
-- Agentes genéricos (backend, frontend, qa, security, deployment y revisores) y la skill `implementa-paquete`.
-- Hook que bloquea `git commit`, `git push` y despliegues hechos por agentes.
+- Motor del gate en Node (`scripts/gate.mjs`) que lee las capas desde JSON.
+- Selección por dominios (`dominios.mjs`): qué correr según los dominios del plan y del diff. Un archivo sin dominio
+  corre todo.
 - Plantillas de spec, plan y ledger, un ejemplo mínimo en Node puro y el workflow de CI.
+
+## Créditos
+
+El kit se apoya en trabajo de terceros. No redistribuye ninguno: cada uno se instala desde su fuente original, con
+su propia licencia.
+
+| Qué | Para qué lo usa el kit | Fuente |
+|---|---|---|
+| thermos (`thermos`, `thermo-nuclear-review`, `thermo-nuclear-code-quality-review`) | El juez: revisión de cierre del paquete. Los dos revisores de `dojo-dev-kit/extras/thermos/` son definiciones propias que lo invocan | [cursor/plugins](https://github.com/cursor/plugins) |
+| anti-slop (`install-anti-slop`) | La máquina en proyectos JS/TS: reglas de oxlint como trinquete | [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop) |
+| oxlint | Linter detrás de anti-slop; el trinquete lo corre con su adaptador | [oxc-project/oxc](https://github.com/oxc-project/oxc) |
+| ruff | La máquina recomendada en proyectos Python, con el trinquete del kit | [astral-sh/ruff](https://github.com/astral-sh/ruff) |
+| golangci-lint | La máquina recomendada en proyectos Go, con el trinquete del kit | [golangci/golangci-lint](https://github.com/golangci/golangci-lint) |
+| Modelo de los dos árbitros (máquina y juez) | Base del flujo de revisión de `qa` | [Árbitros del Código](https://www.tododeia.com/community/arbitros-del-codigo) |
+| superpowers | Forma de trabajar con planes, TDD, subagentes y rulings con la que se construyó el kit | [obra/superpowers](https://github.com/obra/superpowers) |
+| arch-explainer | Diagrama de arquitectura isométrico animado | [linuxshark/arch-explainer](https://github.com/linuxshark/arch-explainer) |
 
 ## Licencia
 

@@ -1,0 +1,31 @@
+{
+  "name": "dojo-dev-kit",
+  "version": "0.3.0",
+  "description": "Team de agentes, panel del paquete y protección de commits para trabajar con agent teams",
+  "author": {
+    "name": "linuxshark"
+  },
+  "license": "MIT",
+  "keywords": [
+    "agentes",
+    "team",
+    "gate",
+    "revisión",
+    "panel"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "push": {
+      "type": "boolean",
+      "title": "Push",
+      "description": "Avisar también por el canal de la app de Claude",
+      "default": false
+    },
+    "umbralInactividadMin": {
+      "type": "number",
+      "title": "Umbral de inactividad (min)",
+      "description": "Minutos sin actividad antes de avisar",
+      "default": 10
+    }
+  }
+}
