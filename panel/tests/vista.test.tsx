@@ -88,6 +88,18 @@ for (const surface of SUPERFICIES) {
     await ui.unmount()
   })
 
+  test(`${surface}: dominio de 9+ letras → separado de la barra y barras alineadas`, async ($, on) => {
+    const leido = leerPlan('# Plan\nDominios: pagos, notificaciones\n## Task 1 — a\n')
+    motor(on, { activo: true, plan: PLAN, leido })
+
+    const ui = await $.ui.mount({ ...PANE, surface })
+    const largo = (await ui.find({ type: 'Text', text: /^notificaciones/ }))?.text ?? ''
+    const corto = (await ui.find({ type: 'Text', text: /^pagos/ }))?.text ?? ''
+    expect(largo).toMatch(/^notificaciones +░/)
+    expect(corto.indexOf('░')).toBe(largo.indexOf('░'))
+    await ui.unmount()
+  })
+
   test(`${surface}: estado vacío → gate y thermos «sin veredicto»`, async ($, on) => {
     motor(on, { activo: true, plan: PLAN, leido: LEIDO })
 

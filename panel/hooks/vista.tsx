@@ -100,6 +100,8 @@ export function dibujar($: Ctx, e: Evento, visto: Observado, umbralMin: number) 
     visto.huella ?? undefined,
   )
   const filas = leido ? avance(leido, m) : []
+  // La columna del dominio mide lo que el más largo (mínimo 8) más un espacio: ninguno se pega a su barra.
+  const anchoDominio = Math.max(8, ...filas.map((f) => f.dominio.length)) + 1
   const capas = v.gate === 'corriendo' || v.gate === 'rojo' ? lineaCapas(valor?.gate) : undefined
 
   const veredicto = [
@@ -136,7 +138,7 @@ export function dibujar($: Ctx, e: Evento, visto: Observado, umbralMin: number) 
       {leido &&
         filas.map((f) => (
           <Text key={f.dominio}>
-            {f.dominio.padEnd(9)}
+            {f.dominio.padEnd(anchoDominio)}
             {barra(f.hechas, f.total)} {f.hechas}/{f.total}   {marcas(f.tasks)}
           </Text>
         ))}
