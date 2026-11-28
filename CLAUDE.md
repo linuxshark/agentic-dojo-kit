@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 plan, árbitros de revisión, gate, registro de decisiones). Hoy el código es el plugin `dojo-dev-kit/` (agentes,
 skills `implementa-paquete` y `adoptar`, hook de protección, panel y scripts de adopción), que el repo publica como marketplace
 (`.claude-plugin/marketplace.json`, nombre `agentic-dojo-kit`). Todo (código, comentarios, docs,
-tests) va en español. Los specs y planes de trabajo no se versionan aquí: este repo se comparte con la comunidad.
+tests) va en español, salvo `README.en.md`: espejo en inglés de `README.md` que se actualiza en el mismo cambio. Los specs y planes de trabajo no se versionan aquí: este repo se comparte con la comunidad.
 
 No hay `package.json`: el mod corre en el runtime de mods de Claude Code (importa de `'claude-code'`)
 y `scripts/` es Node puro sin dependencias.
