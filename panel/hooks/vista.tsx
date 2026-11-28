@@ -117,13 +117,16 @@ export function dibujar($: Ctx, e: Evento, visto: Observado, umbralMin: number) 
         </Text>
         <Text dimColor>{reloj(ahora - primerDibujo)}</Text>
       </Box>
-      <Box flexDirection="row" gap={1}>
-        {FASES.map((f) => (
-          <Text key={f} bold={f === actual} color={f === actual ? 'cyan' : undefined} dimColor={f !== actual}>
-            {f === actual ? '●' : '○'} {f}
+      <Text>
+        {FASES.map((f, i) => (
+          <Text key={f}>
+            {i > 0 && <Text dimColor> │ </Text>}
+            <Text bold={f === actual} color={f === actual ? 'cyan' : undefined} dimColor={f !== actual}>
+              {f === actual ? '●' : '○'} {f}
+            </Text>
           </Text>
         ))}
-      </Box>
+      </Text>
       {intervenir.map((a) => (
         <Text key={a.causa} bold color="yellow">
           ⚠ Te necesitan: {a.texto}

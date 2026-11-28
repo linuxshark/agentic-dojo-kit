@@ -21,7 +21,7 @@ push.
 
 ```
 Paquete: carrito · fase: Tasks                                       27:05
-○ Plan  ● Tasks  ○ anti-slop  ○ thermos  ○ gate  ○ Informe
+○ Plan │ ● Tasks │ ○ anti-slop │ ○ thermos │ ○ gate │ ○ Informe
 ⚠ Te necesitan: backend espera un permiso (Bash)
 pagos    ███████░░░ 3/4   T1 ✓  T2 ✓  T3 ✓  T4 ⟳
 correo   ██████████ 2/2   T5 ✓  T6 ✓

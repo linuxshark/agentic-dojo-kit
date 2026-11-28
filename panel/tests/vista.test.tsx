@@ -79,6 +79,15 @@ for (const surface of SUPERFICIES) {
     await ui.unmount()
   })
 
+  test(`${surface}: fila de fases separadas por «│», la actual con ●`, async ($, on) => {
+    motor(on, { activo: true, plan: PLAN, leido: LEIDO })
+
+    const ui = await $.ui.mount({ ...PANE, surface })
+    const fila = await ui.find({ type: 'Text', text: /Plan │/ })
+    expect(fila?.text).toBe('● Plan │ ○ Tasks │ ○ anti-slop │ ○ thermos │ ○ gate │ ○ Informe')
+    await ui.unmount()
+  })
+
   test(`${surface}: estado vacío → gate y thermos «sin veredicto»`, async ($, on) => {
     motor(on, { activo: true, plan: PLAN, leido: LEIDO })
 
