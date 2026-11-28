@@ -50,6 +50,10 @@ node panel/scripts/generar-aviso.mjs      # regenera panel/assets/aviso.wav
 claude --plugin-dir ./panel               # probar el mod en una sesión
 ```
 
+Diagrama de arquitectura del README: la fuente es `docs/diagramas/arquitectura.json` (skill archify, tipo
+`architecture`, `--quality showcase`). Si cambia la arquitectura, actualiza el JSON, vuelve a generar
+`arquitectura.html` con `deliver` y vuelve a capturar `arquitectura.png` (solo el `<svg>`).
+
 `claude plugin test` no filtra por nombre: para aislar, apunta a una carpeta o comenta temporalmente.
 
 ## Arquitectura del panel
