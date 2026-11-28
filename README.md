@@ -1,4 +1,8 @@
 <p align="center">
+  <b>🇪🇸 Español</b> · <a href="README.en.md">🇬🇧 English</a>
+</p>
+
+<p align="center">
   <img src="docs/assets/dojo-ninja.svg" alt="Mascota de dojo-dev-kit: un ninja encapuchado con el kanji 道" width="180">
 </p>
 
