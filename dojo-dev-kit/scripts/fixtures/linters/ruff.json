@@ -1,0 +1,50 @@
+[
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": { "column": 10, "row": 1 },
+    "filename": "/proyecto/backend/app/vistas.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [{ "content": "", "end_location": { "column": 1, "row": 2 }, "location": { "column": 1, "row": 1 } }],
+      "message": "Remove unused import: `os`"
+    },
+    "location": { "column": 8, "row": 1 },
+    "message": "`os` imported but unused",
+    "noqa_row": 1,
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "E711",
+    "end_location": { "column": 21, "row": 12 },
+    "filename": "/proyecto/backend/app/modelos.py",
+    "fix": null,
+    "location": { "column": 17, "row": 12 },
+    "message": "Comparison to `None` should be `cond is None`",
+    "noqa_row": 12,
+    "url": "https://docs.astral.sh/ruff/rules/none-comparison"
+  },
+  {
+    "cell": null,
+    "code": null,
+    "end_location": { "column": 1, "row": 31 },
+    "filename": "/proyecto/backend/app/roto.py",
+    "fix": null,
+    "location": { "column": 12, "row": 30 },
+    "message": "SyntaxError: Expected ')', found newline",
+    "noqa_row": null,
+    "url": null
+  },
+  {
+    "cell": null,
+    "code": "invalid-syntax",
+    "end_location": { "column": 5, "row": 4 },
+    "filename": "/proyecto/backend/app/roto2.py",
+    "fix": null,
+    "location": { "column": 1, "row": 4 },
+    "message": "Expected an indented block after function definition",
+    "noqa_row": null,
+    "url": null
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "linters": {
+    "oxlint@.": { "version": "1.0.0", "huellas": [] }
+  }
+}

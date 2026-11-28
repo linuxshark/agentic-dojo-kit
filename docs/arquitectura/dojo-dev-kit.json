@@ -1,0 +1,460 @@
+{
+  "id": "dojo-dev-kit",
+  "module": "Kit",
+  "title": "dojo-dev-kit",
+  "summary": "Cómo encajan el lead, el team, el hook de protección, la revisión, el gate y el panel hasta que la persona dueña commitea.",
+  "legend": [
+    [
+      "req",
+      "petición"
+    ],
+    [
+      "msg",
+      "reparto / aviso"
+    ],
+    [
+      "write",
+      "escritura"
+    ],
+    [
+      "res",
+      "lectura"
+    ],
+    [
+      "kill",
+      "bloqueado"
+    ]
+  ],
+  "steps": [
+    {
+      "short": "Plan",
+      "title": "La persona dueña aprueba un plan",
+      "body": [
+        "Todo empieza con un plan aprobado: tasks <code>## Task N</code> con interfaces, casillas y los dominios que toca (<code>Dominios: carrito, pagos</code>).",
+        "Sin plan aprobado no se implementa nada."
+      ],
+      "changes": [
+        "+ Persona dueña",
+        "+ Plan (tasks T1…Tn)"
+      ],
+      "scene": {
+        "entities": {
+          "persona": {
+            "type": "block",
+            "color": "purple",
+            "glyph": "user",
+            "w": 2.2,
+            "d": 2.2,
+            "h": 16,
+            "x": 0,
+            "y": 0,
+            "label": "Persona dueña"
+          },
+          "plan": {
+            "type": "queue",
+            "color": "yellow",
+            "n": 4,
+            "x": 9.45,
+            "y": 9.45,
+            "label": "Plan",
+            "sub": "tasks T1…Tn",
+            "w": 4
+          }
+        },
+        "links": {
+          "aprueba": {
+            "from": "persona",
+            "to": "plan",
+            "heads": "end",
+            "label": "aprueba"
+          }
+        },
+        "flows": [
+          {
+            "route": [
+              "aprueba"
+            ],
+            "kind": "req",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "short": "Lead",
+      "title": "El lead (sesión principal) usa la skill implementa-paquete",
+      "body": [
+        "La sesión principal hace de <span class=\"term\">lead</span>: carga la skill <code>implementa-paquete</code>, que fija la secuencia del paquete, y lee el plan.",
+        "El lead coordina; no escribe el código de las tasks."
+      ],
+      "changes": [
+        "+ Lead",
+        "+ skill implementa-paquete"
+      ],
+      "scene": {
+        "entities": {
+          "lead": {
+            "type": "block",
+            "color": "blue",
+            "glyph": "gear",
+            "x": 18.9,
+            "y": 18.9,
+            "label": "Lead",
+            "sub": "sesión principal",
+            "tags": [
+              {
+                "text": "skill implementa-paquete",
+                "tone": "violet"
+              }
+            ]
+          }
+        },
+        "links": {
+          "lee": {
+            "from": "plan",
+            "to": "lead",
+            "heads": "end",
+            "label": "lee"
+          }
+        },
+        "flows": [
+          {
+            "route": [
+              "lee"
+            ],
+            "kind": "req",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "short": "Team",
+      "title": "El team: un teammate por rol sobre las tasks T&lt;N&gt;",
+      "body": [
+        "El lead lanza teammates <code>dojo-dev-kit:backend</code>, <code>frontend</code>, <code>qa</code>, <code>security</code> y <code>deployment</code>, y les reparte las tasks <code>T&lt;N&gt; — …</code>.",
+        "QA revisa cada task y la reabre si no pasa. El stack y los comandos los leen del <code>CLAUDE.md</code> del proyecto."
+      ],
+      "changes": [
+        "+ Team (5 roles)",
+        "+ tasks T&lt;N&gt;"
+      ],
+      "scene": {
+        "entities": {
+          "team": {
+            "type": "zone",
+            "w": 4.8,
+            "d": 6.4,
+            "label": "team · dojo-dev-kit:<rol>",
+            "x": 35,
+            "y": 35,
+            "tone": "green"
+          },
+          "backend": {
+            "type": "block",
+            "color": "green",
+            "glyph": "user",
+            "x": 24.5,
+            "y": 35,
+            "label": "backend",
+            "w": 2.2,
+            "d": 2.2,
+            "h": 20
+          },
+          "frontend": {
+            "type": "block",
+            "color": "green",
+            "glyph": "user",
+            "x": 29.75,
+            "y": 40.25,
+            "label": "frontend",
+            "w": 2.2,
+            "d": 2.2,
+            "h": 20
+          },
+          "qa": {
+            "type": "block",
+            "color": "green",
+            "glyph": "user",
+            "x": 35,
+            "y": 45.5,
+            "label": "qa",
+            "w": 2.2,
+            "d": 2.2,
+            "h": 20
+          },
+          "security": {
+            "type": "block",
+            "color": "green",
+            "glyph": "user",
+            "x": 36.4,
+            "y": 25.9,
+            "label": "security",
+            "w": 2.2,
+            "d": 2.2,
+            "h": 20
+          },
+          "deployment": {
+            "type": "block",
+            "color": "green",
+            "glyph": "user",
+            "x": 44.1,
+            "y": 33.6,
+            "label": "deployment",
+            "w": 2.2,
+            "d": 2.2,
+            "h": 20
+          }
+        },
+        "links": {
+          "reparte": {
+            "from": "lead",
+            "to": "team",
+            "heads": "end",
+            "label": "tasks T<N>"
+          }
+        },
+        "flows": [
+          {
+            "route": [
+              "reparte"
+            ],
+            "kind": "msg",
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "short": "Protección",
+      "title": "El hook proteger.mjs bloquea git commit y git push",
+      "body": [
+        "Un hook <code>PreToolUse</code> sobre <code>Bash</code> corta <code>git commit</code> y <code>git push</code> antes de que corran, también escondidos (<code>cd x &amp;&amp; git push</code>).",
+        "Solo actúa en proyectos que tienen <code>.claude/dojo/</code>; fuera de ellos todo pasa."
+      ],
+      "callout": {
+        "kind": "warn",
+        "text": "Ningún agente commitea: el repo solo cambia cuando la persona dueña lo decide."
+      },
+      "changes": [
+        "+ hook proteger.mjs",
+        "+ repo git"
+      ],
+      "scene": {
+        "entities": {
+          "hook": {
+            "type": "block",
+            "color": "orange",
+            "glyph": "lock",
+            "x": 53.2,
+            "y": 16.8,
+            "label": "proteger.mjs",
+            "sub": "PreToolUse · Bash"
+          },
+          "repo": {
+            "type": "db",
+            "color": "store",
+            "x": 37.1,
+            "y": 0.7,
+            "label": "repo git"
+          }
+        },
+        "links": {
+          "intenta": {
+            "from": "team",
+            "to": "hook",
+            "heads": "end",
+            "label": "git commit"
+          },
+          "corta": {
+            "from": "hook",
+            "to": "repo",
+            "heads": "end",
+            "label": "bloqueado si hay .claude/dojo/",
+            "tone": "red",
+            "dashed": true
+          }
+        },
+        "flows": [
+          {
+            "route": [
+              "intenta"
+            ],
+            "kind": "kill",
+            "count": 2,
+            "rate": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "short": "Revisión y gate",
+      "title": "Revisión y gate escriben el estado con scripts/estado.mjs",
+      "body": [
+        "Los revisores thermos (instalados en el proyecto) y el gate del proyecto informan su resultado con <code>scripts/estado.mjs</code>.",
+        "Es el <em>único</em> escritor de <code>.claude/estado-paquete.json</code>: escribe de forma atómica y rechaza un contrato inválido."
+      ],
+      "changes": [
+        "+ thermos",
+        "+ gate",
+        "+ scripts/estado.mjs",
+        "+ .claude/estado-paquete.json"
+      ],
+      "scene": {
+        "entities": {
+          "thermos": {
+            "type": "block",
+            "color": "purple",
+            "glyph": "shield",
+            "x": 69.3,
+            "y": 24.5,
+            "label": "thermos",
+            "sub": "en el proyecto"
+          },
+          "gate": {
+            "type": "block",
+            "color": "yellow",
+            "glyph": "key",
+            "x": 78.05,
+            "y": 15.75,
+            "label": "gate",
+            "sub": "del proyecto"
+          },
+          "estado": {
+            "type": "block",
+            "color": "slab",
+            "glyph": "gear",
+            "x": 62.65,
+            "y": 0.35,
+            "label": "scripts/estado.mjs",
+            "sub": "único escritor"
+          },
+          "json": {
+            "type": "db",
+            "color": "store",
+            "x": 47.25,
+            "y": -15.05,
+            "label": "estado-paquete.json",
+            "sub": ".claude/"
+          }
+        },
+        "links": {
+          "revisa": {
+            "from": "thermos",
+            "to": "estado",
+            "heads": "end",
+            "label": "veredicto"
+          },
+          "pasa": {
+            "from": "gate",
+            "to": "estado",
+            "heads": "end",
+            "label": "capas"
+          },
+          "escribe": {
+            "from": "estado",
+            "to": "json",
+            "heads": "end",
+            "label": "escribe"
+          }
+        },
+        "flows": [
+          {
+            "route": [
+              "revisa",
+              "escribe"
+            ],
+            "kind": "write",
+            "count": 2
+          },
+          {
+            "route": [
+              "pasa",
+              "escribe"
+            ],
+            "kind": "write",
+            "count": 2,
+            "rate": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "short": "Commit",
+      "title": "El panel avisa «te toca commitear» y la persona dueña commitea",
+      "body": [
+        "El panel (<code>/panel on</code> o «con el mod») lee el archivo de estado cada 2 s y muestra fase, avance y alertas al lado del chat.",
+        "Con el gate en verde, los thermos sin abiertos y la misma huella, avisa <span class=\"term\">te toca commitear</span>. La persona dueña commitea."
+      ],
+      "changes": [
+        "+ Panel",
+        "~ la persona dueña commitea"
+      ],
+      "scene": {
+        "entities": {
+          "panel": {
+            "type": "block",
+            "color": "purple",
+            "glyph": "screen",
+            "w": 2.2,
+            "d": 2.2,
+            "h": 16,
+            "x": 31.15,
+            "y": -31.15,
+            "label": "Panel",
+            "sub": "/panel on · «con el mod»",
+            "tags": [
+              {
+                "text": "te toca commitear",
+                "tone": "green"
+              }
+            ]
+          }
+        },
+        "links": {
+          "leeEstado": {
+            "from": "json",
+            "to": "panel",
+            "heads": "end",
+            "label": "lee"
+          },
+          "avisa": {
+            "from": "panel",
+            "to": "persona",
+            "heads": "end",
+            "label": "avisa"
+          },
+          "commitea": {
+            "from": "persona",
+            "to": "repo",
+            "heads": "end",
+            "label": "git commit"
+          }
+        },
+        "flows": [
+          {
+            "route": [
+              "leeEstado"
+            ],
+            "kind": "res",
+            "count": 2
+          },
+          {
+            "route": [
+              "avisa"
+            ],
+            "kind": "msg",
+            "count": 2
+          },
+          {
+            "route": [
+              "commitea"
+            ],
+            "kind": "write",
+            "count": 2
+          }
+        ]
+      }
+    }
+  ]
+}

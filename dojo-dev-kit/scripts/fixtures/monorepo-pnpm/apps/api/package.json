@@ -1,0 +1,5 @@
+{
+  "name": "api",
+  "scripts": { "start": "node dist/main.js" },
+  "dependencies": { "@nestjs/core": "^11.0.0" }
+}

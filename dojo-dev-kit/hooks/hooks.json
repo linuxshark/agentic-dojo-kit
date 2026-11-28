@@ -1,0 +1,13 @@
+{
+  "modules": ["./register.tsx"],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/proteger.mjs\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

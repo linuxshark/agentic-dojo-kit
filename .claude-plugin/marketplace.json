@@ -1,0 +1,8 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "agentic-dojo-kit",
+  "owner": { "name": "linuxshark" },
+  "plugins": [
+    { "name": "dojo-dev-kit", "source": "./dojo-dev-kit", "category": "development" }
+  ]
+}

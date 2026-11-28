@@ -1,0 +1,4 @@
+---
+name: otro
+---
+No choca.
