@@ -96,7 +96,11 @@ hook de comando, con fs y git):
 - `plan.ts` — parsea el plan (`## Task N`, `Dominios: …`).
 - `alertas.ts` — `situacion` combina modelo + estado + plan + huella → fase, veredictos y alertas; `listoParaHuella`
   decide si vale la pena pedir la huella.
-- `vista.tsx` — `dibujar` recibe valores ya leídos (nunca lee atoms ni archivos).
+- `vista.tsx` — `dibujar` recibe valores ya leídos (nunca lee atoms ni archivos); con terminal, color, archivos y
+  ≥ 84 columnas (`dimensionesMapa`) dibuja el `Raster` del mapa a la izquierda y la columna compacta a la derecha.
+- Mapa braille: `braille.ts` (lienzo 2×4 puntos → celdas base64), `perfil.ts` (textura de un archivo, rutas del plan
+  y de `git status`, `alAlcanceDelPlan`), `treemap.ts` (squarified, agrupado por carpeta), `mapa.ts` (`seleccion`,
+  `cuadro`, `hayMovimiento`, `porLeer`, paletas).
 
 Flujo: apagado por defecto. Encendido (`prompt.submit` con «con el mod» o `/panel on`), un timer de 2 s ejecuta
 `tick`: lee estado y plan, refresca agentes, calcula `situacion`, pide la huella (`node scripts/estado.mjs huella`
@@ -111,6 +115,8 @@ Invariantes a respetar:
 - Un veredicto ausente es `sin veredicto`, nunca verde. «Te toca commitear» exige gate verde (modo `plan`/`todo`) y
   thermos sin abiertos, del mismo plan, con `gate.huella == thermos.huella == huella actual`.
 - Los hooks de interceptación llevan `.catch(($, e, next) => next(e))`: un fallo del mod nunca rompe el tool.
+- La animación del mapa (`$.ui.blit` cada 80 ms) corre solo mientras `hayMovimiento`; un `deny` o `/panel off` la
+  cancela y el siguiente render la rearma. El mapa nunca deduce «hecho».
 
 ## Archivo de estado
 
@@ -133,6 +139,8 @@ de forma atómica (temporal + `rename`) y sale con 1 ante contrato inválido. Lo
 ## Convenciones del flujo que el panel lee
 
 - Tasks del team tituladas `T<N> — …` (como «## Task N» del plan); el resto cae en «sin dominio».
+- Respaldo si el lead no usó `TaskCreate`: agentes `<rol>-t<N>` (`conRespaldo` en `modelo.ts`). Nunca deduce «hecha»:
+  agente activo → en curso; solo QA terminado → `revisada` (`T<N> ?`, no cuenta). Una task de `TaskCreate` manda.
 - QA reabre la task rechazada con `TaskUpdate status: in_progress`.
 - El plan declara `Dominios: a, b · …` en el encabezado y, si difiere, en cada task.
 

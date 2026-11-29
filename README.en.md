@@ -184,6 +184,8 @@ Dominios: correo
   (branch). A task touching other domains declares them on its own line.
 - The team titles its tasks `T<N> — …`, matching the plan's «## Task N». Anything else counts as «sin dominio» (no
   domain).
+- If the lead didn't register the tasks, the panel infers progress from `<role>-t<N>` agents, but never marks a task
+  as done: once QA finishes it shows `T<N> ?` (verdict unknown).
 - When QA rejects a task, it reopens it with `TaskUpdate status: in_progress`. If a task is reopened twice, the panel
   alerts you.
 
@@ -249,6 +251,8 @@ under its own license.
 | golangci-lint | The recommended machine for Go projects, with the kit's ratchet | [golangci/golangci-lint](https://github.com/golangci/golangci-lint) |
 | The two-referee model (machine and judge) | Basis of the `qa` review flow | [Árbitros del Código](https://www.tododeia.com/community/arbitros-del-codigo) |
 | superpowers | The way of working with plans, TDD, subagents and rulings the kit was built with | [obra/superpowers](https://github.com/obra/superpowers) |
+| Claude Security plugin's live view (Anthropic) | Idea behind the panel's braille map: phase rail, file treemap with code texture and flashes. Own code, nothing copied | plugin `claude-security`, marketplace `claude-plugins-official` |
+| Squarified treemap (Bruls, Huizing and van Wijk, 2000) | Layout algorithm of the map (`treemap.ts`) | [Squarified Treemaps](https://doi.org/10.1007/978-3-7091-6783-0_4) |
 | arch-explainer | Animated isometric architecture diagram | [linuxshark/arch-explainer](https://github.com/linuxshark/arch-explainer) |
 
 ## License

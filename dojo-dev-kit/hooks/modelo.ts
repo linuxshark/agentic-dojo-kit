@@ -6,9 +6,12 @@ export type Agente = {
   estado: AgentStatus
   ultimaActividad: number
   editando?: string
+  // El último archivo que editó: el mapa pone ahí su etiqueta mientras siga activo.
+  ultimoEditado?: { ruta: string; en: number }
 }
 
-export type EstadoTask = 'pending' | 'in_progress' | 'completed'
+// `revisada` solo la produce el respaldo: QA terminó y no se sabe si aprobó (nunca cuenta como hecha).
+export type EstadoTask = 'pending' | 'in_progress' | 'revisada' | 'completed'
 
 export type TaskObservada = {
   id: string
@@ -25,10 +28,12 @@ export type Modelo = {
   preguntas: Record<string, { agenteId?: string; desde: number }>
   ultimaEdicion?: number
   editados: string[]
+  // Ruta relativa → hora del último Edit/Write/Read: los destellos del mapa.
+  toques: Record<string, number>
 }
 
 export function modeloVacio(): Modelo {
-  return { agentes: {}, tasks: {}, permisos: {}, preguntas: {}, editados: [] }
+  return { agentes: {}, tasks: {}, permisos: {}, preguntas: {}, editados: [], toques: {} }
 }
 
 function sinClave<V>(mapa: Record<string, V>, clave: string): Record<string, V> {
@@ -88,14 +93,21 @@ export function alLlamarTool(m: Modelo, c: Llamada): Modelo {
     return { ...s, preguntas: { ...s.preguntas, [c.toolUseId]: { agenteId: c.agenteId, desde: c.ahora } } }
   }
 
+  if (c.tool === 'Read') {
+    const ruta = rutaDe(c.input)
+    return ruta === undefined ? s : { ...s, toques: { ...s.toques, [relativa(ruta, c.cwd)]: c.ahora } }
+  }
+
   if (c.tool === 'Edit' || c.tool === 'Write') {
     const ruta = rutaDe(c.input)
     if (ruta === undefined) return s
     const rel = relativa(ruta, c.cwd)
     const a = c.agenteId ? s.agentes[c.agenteId] : undefined
-    if (a && c.agenteId) s = { ...s, agentes: { ...s.agentes, [c.agenteId]: { ...a, editando: rel } } }
+    if (a && c.agenteId)
+      s = { ...s, agentes: { ...s.agentes, [c.agenteId]: { ...a, editando: rel, ultimoEditado: { ruta: rel, en: c.ahora } } } }
     return {
       ...s,
+      toques: { ...s.toques, [rel]: c.ahora },
       ultimaEdicion: c.ahora,
       editados: s.editados.includes(rel) ? s.editados : [...s.editados, rel],
     }
@@ -184,8 +196,46 @@ export function alListarAgentes(m: Modelo, agentes: AgentInfo[], ahora: number):
       estado: info.status,
       ultimaActividad: igual ? previo.ultimaActividad : ahora,
       ...(previo?.editando !== undefined ? { editando: previo.editando } : {}),
+      ...(previo?.ultimoEditado !== undefined ? { ultimoEditado: previo.ultimoEditado } : {}),
     }
   }
   return { ...m, agentes: siguientes }
 }
 
+
+// «frontend-t3», «qa_t12»: el número de task al final del nombre. «t2b» o «qa» a secas no cuentan.
+const TASK_DEL_AGENTE = /(?:^|[-_ ])t(\d+)$/i
+const ES_QA = /^qa(?:[-_ ]|$)/i
+const ACTIVOS: readonly string[] = ['pending', 'running', 'waiting']
+
+// Respaldo del avance cuando el lead no usó TaskCreate: cada número `t<N>` en el nombre de un agente es la
+// task N. Nunca se deduce «hecha»: QA pudo rechazarla. Con un agente activo de la task, en curso; si solo
+// queda su QA terminado, `revisada` (veredicto desconocido). Una task observada con TaskCreate manda siempre.
+export function conRespaldo(m: Modelo): Modelo {
+  const observadas = new Set(Object.values(m.tasks).map((t) => t.n).filter((n) => n !== undefined))
+  // Por número: si algún agente de la task sigue activo, y si algún QA suyo ya terminó.
+  const vistas = new Map<number, { activo: boolean; qaTerminado: boolean }>()
+  for (const a of Object.values(m.agentes)) {
+    const r = a.nombre.match(TASK_DEL_AGENTE)
+    if (!r) continue
+    const n = Number(r[1])
+    if (observadas.has(n)) continue
+    const v = vistas.get(n) ?? { activo: false, qaTerminado: false }
+    const activo = ACTIVOS.includes(a.estado)
+    vistas.set(n, { activo: v.activo || activo, qaTerminado: v.qaTerminado || (!activo && ES_QA.test(a.nombre)) })
+  }
+  const deducidas = new Map<number, EstadoTask>(
+    [...vistas].map(([n, v]) => [n, !v.activo && v.qaTerminado ? 'revisada' : 'in_progress']),
+  )
+  if (deducidas.size === 0) return m
+  const tasks = { ...m.tasks }
+  for (const [n, estado] of deducidas)
+    tasks[`agente:t${n}`] = { id: `agente:t${n}`, titulo: `T${n}`, n, estado, reaperturas: 0 }
+  return { ...m, tasks }
+}
+
+// Lo que ya estaba cambiado al encender (`git status`): entra al mapa sin destellar.
+export function sembrarEditados(m: Modelo, rutas: string[]): Modelo {
+  const nuevas = [...new Set(rutas)].filter((r) => !m.editados.includes(r))
+  return nuevas.length === 0 ? m : { ...m, editados: [...m.editados, ...nuevas] }
+}

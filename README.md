@@ -178,6 +178,8 @@ Dominios: correo
 - El encabezado declara `Dominios`, `Equipo` (los roles que entran), `Irreversibles` y, si hace falta, `Rama`. Una
   task que toca otros dominios los declara en su propia línea.
 - El team titula sus tasks `T<N> — …`, igual que «## Task N» del plan. Las demás se cuentan como «sin dominio».
+- Si el lead no registró las tasks, el panel deduce el avance de los agentes `<rol>-t<N>`, pero nunca marca una task
+  como hecha: con QA terminado sale `T<N> ?` (veredicto desconocido).
 - Cuando QA rechaza una task, la reabre con `TaskUpdate status: in_progress`. Si una task se reabre dos veces, el
   panel avisa.
 
@@ -243,6 +245,8 @@ su propia licencia.
 | golangci-lint | La máquina recomendada en proyectos Go, con el trinquete del kit | [golangci/golangci-lint](https://github.com/golangci/golangci-lint) |
 | Modelo de los dos árbitros (máquina y juez) | Base del flujo de revisión de `qa` | [Árbitros del Código](https://www.tododeia.com/community/arbitros-del-codigo) |
 | superpowers | Forma de trabajar con planes, TDD, subagentes y rulings con la que se construyó el kit | [obra/superpowers](https://github.com/obra/superpowers) |
+| Vista en vivo del plugin Claude Security (Anthropic) | Idea del mapa braille del panel: riel de fases, treemap de archivos con textura de código y destellos. Código propio, nada copiado | plugin `claude-security`, marketplace `claude-plugins-official` |
+| Treemap «squarified» (Bruls, Huizing y van Wijk, 2000) | Algoritmo del reparto del mapa (`treemap.ts`) | [Squarified Treemaps](https://doi.org/10.1007/978-3-7091-6783-0_4) |
 | arch-explainer | Diagrama de arquitectura isométrico animado | [linuxshark/arch-explainer](https://github.com/linuxshark/arch-explainer) |
 
 ## Licencia

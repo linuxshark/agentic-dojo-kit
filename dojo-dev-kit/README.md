@@ -17,14 +17,27 @@ Muestra, al lado del chat, cómo va el team que implementa un paquete y te avisa
 preguntas sin leer el chat: **¿me necesitan?** y **¿van bien?**
 
 ```
-Paquete: carrito · fase: Tasks                                    27:05
-○ Plan │ ● Tasks │ ○ anti-slop │ ○ thermos │ ○ gate │ ○ Informe
-⚠ Te necesitan: backend espera un permiso (Bash)
-pagos   ███████░░░ 3/4   T1 ✓  T2 ✓  T3 ✓  T4 ⟳
-correo   ██████████ 2/2   T5 ✓  T6 ✓
-Agentes  ✻ backend (idle 4 min) · ✻ qa (idle 1 min)
-Gate: sin veredicto · thermos: sin veredicto · anti-slop: igual
+✻ Paquete: carrito · fase: Tasks                                        27:05
+● Plan ─  ◉ Tasks  ─ ○ anti-slop ─ ○ thermos ─ ○ gate ─ ○ Informe
+El team implementa las tasks del plan
+ ⚠ Te necesitan  backend espera un permiso (Bash)
+carrito ─────────────── pagos ───────────  │ docs/carrito/plan.md
+⣿⣿⣿⣿⣷⣶⣶⡆⣿⣿⣿⣿⡇  ⣀⣀⣀⣀⡀⣿⣿⣿⡇               │ Avance  3/6 tasks ─────────
+⣿⣿ backend-t4 ⣿⡇⣿⣿  ⣿⣿⣿⣿⡇⣿⣿⣿⡇               │ pagos   ███████░░░ 3/4  T1 ✓ …
+⠿⠿⠿⠿⠿⠿⠇⠿⠿⠿⠿⠿⠇  ⠉⠉⠉⠉⠁⠿⠿⠿⠇               │ Agentes  1 editando ───────
+                                           │ ✻ backend-t4  edita cupon.ts
+                                           │ Gate: sin veredicto
 ```
+
+**Mapa braille** (solo en terminal, con el panel en el bloque sobre el prompt y al menos 84 columnas): los archivos
+del paquete como treemap por carpeta, cada uno con la textura de su código (sangría y largo de cada línea).
+
+- Entran los editados desde que se encendió el mod, lo ya cambiado en `git status` que el plan nombra o vive en una
+  carpeta que el plan nombra, y las rutas del plan que existen. Lo demás no entra: archivos sueltos serían ruido.
+- Gris: sin tocar. Color: editado. Nunca verde por deducción (no se sabe qué archivo es de qué task hecha).
+- Cada toque (Edit, Write, Read) destella; el último archivo que editó cada agente lleva su nombre encima.
+- Paleta clara u oscura según el tema (`theme`, si no `COLORFGBG`); con `NO_COLOR` o `TERM=dumb` no hay mapa; con
+  movimiento reducido no hay destellos. Sin mapa (escritorio, panel estrecho) el panel es el de siempre.
 
 ## Encendido
 
@@ -33,7 +46,8 @@ Está **apagado por defecto**: «activa el team e implementa <plan>» arranca la
 - Se enciende si el prompt dice **«con el mod»** como frase exacta (sin importar mayúsculas ni tildes): «activa el team
   e implementa docs/x/plan.md con el mod». «con el modelo» o «con el modo oscuro» no lo encienden.
 - El plan en curso sale del prompt: si nombra varios `.md`, el que lleva `plan` en el nombre (si no, el último); sin
-  `@` ni `./`, relativo al cwd y con `/`, igual que lo guarda `estado.mjs`.
+  `@` ni `./`, relativo a la raíz del proyecto de la sesión (un `cd` del shell no la mueve) y con `/`, igual que lo
+  guarda `estado.mjs`.
 - También con `/panel on`. Se apaga con `/panel off` o al cerrar la sesión.
 - Apagado no dibuja, no avisa y no lee nada. `/panel off` además olvida los permisos y preguntas pendientes.
 
@@ -89,7 +103,7 @@ veredicto queda `desactualizado` si un agente edita algo después (edición obse
 habilita el commit.
 
 **Huella.** «Te toca commitear» exige `gate.huella` y `thermos.huella` definidas, iguales entre sí e iguales a la huella
-actual. El panel la pide con `node scripts/estado.mjs huella` (en el cwd de la sesión, vía `$.process.run`) solo en el
+actual. El panel la pide con `node scripts/estado.mjs huella` (en la raíz del proyecto de la sesión, vía `$.process.run`) solo en el
 tick en que lo demás del commit ya se cumple, y la cachea 10 s. Si el proceso falla o no hay huella, no hay commit y
 el veredicto se dibuja `sin veredicto`. Un estado escrito por un `estado.mjs` sin huellas nunca habilita el commit.
 
@@ -144,6 +158,9 @@ Contrato (versión 1):
 ## Convenciones del flujo que el panel lee
 
 - Las tasks del team se titulan `T<N> — …` como «## Task N» del plan; las demás van a «sin dominio».
+- Si el lead no registró tasks, el avance sale de los agentes `<rol>-t<N>`: activo → en curso (⟳); solo su QA
+  terminado → `T<N> ?` (veredicto desconocido, no cuenta como hecha). Nunca se deduce ✓.
+- Gate, thermos y anti-slop solo cuentan si `.claude/estado-paquete.json` es del plan en curso.
 - QA reabre (`TaskUpdate status: in_progress`) la task que rechaza.
 - El plan declara `Dominios: a, b · …` en el encabezado y, si difiere, en cada task.
 
