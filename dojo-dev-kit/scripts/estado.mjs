@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dojo-dev-kit 0.3.0
+// dojo-dev-kit 0.4.0
 // Único escritor de .claude/estado-paquete.json. Sin dependencias; escritura atómica.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

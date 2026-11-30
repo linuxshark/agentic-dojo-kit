@@ -4,7 +4,7 @@ description: Revisor de thermos (bugs, roturas, seguridad, permisos, regresiones
 model: opus
 tools: Read, Grep, Glob, Bash, Skill
 ---
-<!-- dojo-dev-kit 0.3.0 -->
+<!-- dojo-dev-kit 0.4.0 -->
 
 # Thermo · bugs y seguridad
 

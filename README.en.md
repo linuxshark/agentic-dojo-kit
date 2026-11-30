@@ -165,7 +165,8 @@ The skill detects your stack (languages, frameworks, package managers, linters, 
 recommends only what fits along with each tool's original source, and asks you in a single round what you accept.
 With your confirmation it creates `.claude/dojo/`, copies the kit's scripts with their version, installs thermos from
 its source, configures «the machine» ratchet and proposes the `CLAUDE.md` sections you're missing (it never touches
-the ones you already have). It doesn't commit: the final report tells you what to commit. Running it again only
+the ones you already have): first it interviews you about deployment, sensitive files, irreversible actions and
+documents, with a proposal drawn from your repo and an «I don't know, you choose» option. It doesn't commit: the final report tells you what to commit. Running it again only
 offers what's pending: what changed and what you declined before (it's offered again; no «no» is remembered).
 
 What stays in your project (the plugin itself is never edited):

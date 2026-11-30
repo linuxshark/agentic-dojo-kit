@@ -4,7 +4,7 @@ description: Revisor de thermos (mantenibilidad, abstracciones, duplicación, ar
 model: opus
 tools: Read, Grep, Glob, Bash, Skill
 ---
-<!-- dojo-dev-kit 0.3.0 -->
+<!-- dojo-dev-kit 0.4.0 -->
 
 # Thermo · calidad de código
 

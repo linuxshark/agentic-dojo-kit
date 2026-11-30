@@ -1,6 +1,6 @@
 {
   "name": "dojo-dev-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Team de agentes, panel del paquete y protección de commits para trabajar con agent teams",
   "author": {
     "name": "linuxshark"
