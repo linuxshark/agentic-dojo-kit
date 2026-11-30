@@ -160,7 +160,8 @@ La skill detecta tu stack (lenguajes, frameworks, gestores, linters, comandos y 
 solo lo que corresponde con la fuente original de cada herramienta y te pregunta en una tanda qué aceptas. Con tu
 confirmación crea `.claude/dojo/`, copia los scripts del kit con su versión, instala thermos desde su fuente,
 configura el trinquete de «la máquina» y propone las secciones del `CLAUDE.md` que te faltan (nunca toca las que ya
-tienes). No commitea: el informe final dice qué commitear. Repetirla solo ofrece lo pendiente: lo que cambió y lo que
+tienes): antes te entrevista sobre despliegue, archivos sensibles, irreversibles y documentos, con una propuesta sacada
+de tu repo y la opción «No sé, elige tú». No commitea: el informe final dice qué commitear. Repetirla solo ofrece lo pendiente: lo que cambió y lo que
 rechazaste antes (se vuelve a ofrecer; no se guarda ningún «no»).
 
 Lo que queda en tu proyecto (el plugin no se edita):

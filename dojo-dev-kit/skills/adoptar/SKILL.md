@@ -68,6 +68,9 @@ ejemplo: «Kit» — marcador y copias; «thermos» — skills y revisores; «M�
 «CLAUDE.md» — borrador de las secciones que faltan). Cada opción dice qué escribe y dónde, y la máquina lleva su fuente.
 Solo se ejecuta lo marcado. Si la persona no marca nada, no se hace nada y se pasa al informe.
 
+Esta tanda decide **qué** se hace. Lo que el detector no puede saber del proyecto se pregunta después, en la
+entrevista del paso 5, y solo si se aceptó el borrador del `CLAUDE.md`.
+
 `AskUserQuestion` admite de 2 a 4 opciones por pregunta y hasta 4 preguntas:
 
 - **Agrupa.** Varias copias o revisores van como una sola opción («todas las copias» con la lista dentro) y el
@@ -165,6 +168,35 @@ Para `trinquete:baseline` aceptada: corre lo que dice su `accion` y, si no sale 
 
 Solo para las secciones que **faltan**. Las existentes no se tocan, aunque estén incompletas.
 
+### Entrevista
+
+Antes de redactar, pregunta lo que el detector no sabe, para que el borrador salga con contenido y no solo con
+huecos. Solo entran las secciones que faltan entre `## Despliegue`, `## Archivos sensibles`, `## Irreversibles` y
+`## Documentos del paquete` (`## Stack` y `## Comandos` salen de la detección). Si no falta ninguna, sáltala.
+
+1. **Prepara las propuestas leyendo, sin ejecutar nada del proyecto.** Mira `git ls-files` y los archivos que nombra:
+   despliegue (`Dockerfile`, `fly.toml`, `vercel.json`, `*.tf`, `app.yaml`, workflows de CI que despliegan),
+   sensibles (`.env.example`, carpetas de auth, migraciones, contratos de API, config del gate), irreversibles (carpetas
+   de migraciones, scripts de borrado o seed) y documentos (`docs/`, rama por defecto de `git symbolic-ref
+   refs/remotes/origin/HEAD`). Cada propuesta dice de qué archivo sale. Lo que no se ve en el repo no se propone.
+2. **Una sola llamada a `AskUserQuestion`**, una pregunta por sección que falta (hasta cuatro, se ven como pestañas).
+   Cada pregunta dice en su texto lo que encontraste («hay `fly.toml` y un workflow `deploy.yml`») y trae:
+   - primero la propuesta que sale del repo, con «(Recomendado)» al final de su etiqueta y, en la descripción, el
+     contenido que escribiría;
+   - si hay una alternativa real en el repo (otro entorno, otra carpeta), como segunda opción;
+   - «No aplica a este proyecto» (por ejemplo, sin despliegue);
+   - «No sé, elige tú»: escribe la recomendada marcada con `<!-- supuesto: revisar -->` y lo dice en el informe.
+
+   Sin propuesta para una sección (nada en el repo), la pregunta ofrece «No aplica» y «Lo completo yo» (queda
+   `<!-- completar -->`); la persona puede escribir la respuesta con «Other».
+3. **Respuestas → borrador.** Una opción elegida o el texto libre rellena la plantilla de esa sección; «No aplica» deja la
+   sección con una línea `No aplica: <motivo>` (los agentes no la confunden con una sección que falta). Nada se inventa
+   fuera de lo respondido: el resto de huecos queda con `<!-- completar -->`.
+
+La entrevista no escribe nada: lo que responde la persona solo cambia el borrador, que se muestra como diff abajo.
+
+### Redacción
+
 - `## Stack`: lenguajes, frameworks (con carpeta), gestores y linters detectados; lo demás con `<!-- completar -->`.
 - `## Comandos`: un bloque `bash` con los comandos detectados, escritos como se invocan según su origen
   (`package.json` → `<gestor> run <nombre>`, con `npm` si no hay gestor; `Makefile` → `make <objetivo>`; `justfile` →
@@ -172,7 +204,7 @@ Solo para las secciones que **faltan**. Las existentes no se tocan, aunque esté
   como comentario. Añade `node scripts/trinquete.mjs` si el trinquete quedó configurado. Nada que no salga de la detección:
   lo que falta (gate, tests por dominio) va con `<!-- completar -->`.
 - `## Despliegue`, `## Archivos sensibles`, `## Irreversibles`, `## Documentos del paquete`: la plantilla de
-  `docs/adoptar.md` del kit con `<!-- completar -->` en cada hueco.
+  `docs/adoptar.md` del kit, rellena con las respuestas de la entrevista y `<!-- completar -->` en lo que quede.
 
 Las secciones nuevas se añaden al final del archivo (o crean `CLAUDE.md` si no existe). Muestra el diff completo y
 escribe solo si la persona dice que sí.
@@ -200,7 +232,8 @@ Muestra el informe en un bloque de código con el mismo estilo del resumen (cabe
 
 - **Hecho:** cada paso ejecutado (`✓`), con los archivos escritos.
 - **Pendiente:** lo no aceptado, lo que falló (con su mensaje), lo que la persona debe correr (una skill o un linter que
-  pide la `accion`) y las secciones del `CLAUDE.md` con `<!-- completar -->`.
+  pide la `accion`) y las secciones del `CLAUDE.md` con `<!-- completar -->` o `<!-- supuesto: revisar -->` (lo
+  que se eligió por «No sé, elige tú»).
 - **Qué commitear:** `.claude/dojo/` (incluidos `trinquete.json` y `trinquete-baseline.json`), las copias de
   `scripts/`, `.claude/agents/thermo-*.md`, `.gitignore` y `CLAUDE.md`, según lo que se hizo. Las skills de thermos
   (`.claude/skills/thermo*`) quedan ignoradas por git para no versionar código de terceros sin que el proyecto lo

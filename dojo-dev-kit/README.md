@@ -75,6 +75,12 @@ Para desarrollar, desde un clon: `claude --plugin-dir <ruta>/agentic-dojo-kit/do
 Requisitos: Claude Code 2.1.332 o superior, `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` y teammates en proceso. Los
 teammates que corren en paneles propios de tmux no se ven. Node 22 o superior para el hook y `estado.mjs`.
 
+## Banner
+
+Al escribir `/dojo-dev-kit:adoptar` o `/dojo-dev-kit:implementa-paquete`, un hook `UserPromptExpansion` corre
+`hooks/banner.mjs`, que muestra el banner del kit con la versión de `plugin.json`. Solo dibuja: no cambia el prompt y,
+si falla, el comando sigue igual.
+
 ## Hook de protección
 
 `hooks/proteger.mjs` corre antes de cada `Bash` y bloquea (exit 2, con el motivo) `git commit`, `git push`, `git tag`,

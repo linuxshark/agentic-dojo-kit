@@ -34,7 +34,8 @@ Piezas 1 y 2a (hechas): un solo plugin, `dojo-dev-kit/`. Adoptar = instalar el p
   `estado.mjs`. Fixtures en `scripts/fixtures/<nombre>/`, tests `*.test.mjs` al lado.
 - `hooks/hooks.json` — módulo del panel (`register.tsx`) + `PreToolUse` Bash → `hooks/proteger.mjs`, que bloquea
   commit, push, tag y despliegues solo si el proyecto tiene `.claude/dojo/` (config opcional
-  `.claude/dojo/proteger.json`; inválida → lista por defecto y aviso, nunca se desactiva).
+  `.claude/dojo/proteger.json`; inválida → lista por defecto y aviso, nunca se desactiva) + `UserPromptExpansion` de
+  las dos skills → `hooks/banner.mjs` (banner con la versión de `plugin.json`; solo dibuja).
 - `extras/thermos/` — los dos revisores de thermos; el proyecto los copia a `.claude/agents/` porque thermos los pide
   sin prefijo y los agentes de plugin solo se resuelven con prefijo.
 - Los agentes y la skill leen del `CLAUDE.md` del proyecto adoptante `## Stack`, `## Comandos`, `## Despliegue`,
@@ -68,6 +69,7 @@ claude plugin test dojo-dev-kit                  # tests del mod (*.test.ts/tsx 
 claude plugin validate dojo-dev-kit
 node --test dojo-dev-kit/scripts/*.test.mjs     # tests de los scripts (detector, copias, thermos, trinquete, estado)
 node --test dojo-dev-kit/hooks/proteger.test.mjs # tests del hook de protección
+node --test dojo-dev-kit/hooks/banner.test.mjs   # tests del banner
 node --test --test-name-pattern "<texto>" dojo-dev-kit/scripts/estado.test.mjs   # un test de estado.mjs
 node dojo-dev-kit/scripts/generar-aviso.mjs      # regenera dojo-dev-kit/assets/aviso.wav
 claude --plugin-dir ./dojo-dev-kit               # probar el mod en una sesión

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dojo-dev-kit 0.3.0
+// dojo-dev-kit 0.4.0
 // Trinquete genérico: los linters de `.claude/dojo/trinquete.json` no pueden sumar diagnósticos nuevos.
 //
 // Cada diagnóstico se identifica por su huella: `linter@donde|regla|texto de la línea`, sin ruta ni número de
