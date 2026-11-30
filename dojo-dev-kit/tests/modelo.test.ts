@@ -7,7 +7,9 @@ import {
   alPedirPermiso,
   alResolverPermiso,
   alTerminarTool,
+  conRespaldo,
   modeloVacio,
+  sembrarEditados,
   sinPrefijo,
 } from '../hooks/modelo'
 
@@ -237,4 +239,69 @@ test('/panel off limpia permisos y preguntas pendientes, y deja lo demás', asyn
 
   suelta?.()
   await pregunta
+})
+
+// Respaldo: el lead lanzó agentes `<rol>-t<N>` sin TaskCreate; el avance sale de sus nombres.
+const conAgentes = (agentes: Record<string, { nombre: string; estado: string }>) => {
+  const m = modeloVacio()
+  for (const [id, a] of Object.entries(agentes))
+    m.agentes[id] = { nombre: a.nombre, tipo: 'x', estado: a.estado as any, ultimaActividad: 0 }
+  return m
+}
+
+test('conRespaldo: nunca deduce hecha; QA terminado es «revisada» y un agente activo manda «en curso»', () => {
+  const m = conAgentes({
+    a1: { nombre: 'frontend-t1', estado: 'idle' },
+    a2: { nombre: 'qa-t1', estado: 'idle' },
+    a3: { nombre: 'frontend-t2', estado: 'idle' },
+    a4: { nombre: 'qa-t2', estado: 'running' },
+    a5: { nombre: 'backend-t3', estado: 'running' },
+    // T4: QA terminó y rechazó; el implementador vuelve a trabajar.
+    a6: { nombre: 'qa-t4', estado: 'idle' },
+    a7: { nombre: 'frontend-t4', estado: 'running' },
+  })
+  const estados = Object.fromEntries(Object.values(conRespaldo(m).tasks).map((t) => [t.n, t.estado]))
+  expect(estados).toEqual({ 1: 'revisada', 2: 'in_progress', 3: 'in_progress', 4: 'in_progress' })
+})
+
+test('conRespaldo: una task observada con TaskCreate manda sobre el nombre del agente', () => {
+  let m = conAgentes({ a1: { nombre: 'qa-t1', estado: 'idle' } })
+  m = creada(m, '9', 'T1 — algo')
+  const tasks = Object.values(conRespaldo(m).tasks)
+  expect(tasks.length).toBe(1)
+  expect(tasks[0]).toMatchObject({ id: '9', n: 1, estado: 'pending' })
+})
+
+test('conRespaldo: nombres sin «-t<N>» final (t2b, qa) no inventan tasks', () => {
+  const m = conAgentes({
+    a1: { nombre: 'frontend-t2b', estado: 'running' },
+    a2: { nombre: 'qa', estado: 'idle' },
+    a3: { nombre: 'artista', estado: 'running' },
+  })
+  expect(conRespaldo(m).tasks).toEqual({})
+})
+
+test('Edit deja «último editado» del agente y un toque; sobreviven al terminar y al listar', () => {
+  const info = { id: 'a1', name: 'frontend-t1', type: 'Frontend', status: 'running' } as never
+  let m = alListarAgentes(modeloVacio(), [info], 1)
+  m = alLlamarTool(m, { toolUseId: 'e1', agenteId: 'a1', tool: 'Edit', input: { file_path: '/repo/src/x.ts' }, ahora: 9, cwd: '/repo' })
+  m = alTerminarTool(m, { toolUseId: 'e1', agenteId: 'a1', tool: 'Edit', input: {}, result: {} })
+  expect(m.agentes['a1']?.ultimoEditado).toEqual({ ruta: 'src/x.ts', en: 9 })
+  expect(m.agentes['a1']?.editando).toBeUndefined()
+  expect(m.toques['src/x.ts']).toBe(9)
+  m = alListarAgentes(m, [{ ...(info as object), status: 'idle' } as never], 20)
+  expect(m.agentes['a1']?.ultimoEditado).toEqual({ ruta: 'src/x.ts', en: 9 })
+})
+
+test('Read deja un toque sin sumar a editados', () => {
+  const m = alLlamarTool(modeloVacio(), { toolUseId: 'r1', tool: 'Read', input: { file_path: '/repo/src/y.ts' }, ahora: 5, cwd: '/repo' })
+  expect(m.toques['src/y.ts']).toBe(5)
+  expect(m.editados).toEqual([])
+})
+
+test('sembrarEditados: agrega sin repetir y sin toques', () => {
+  const m = sembrarEditados(modeloVacio(), ['src/a.ts', 'src/a.ts', 'src/b.ts'])
+  expect(m.editados).toEqual(['src/a.ts', 'src/b.ts'])
+  expect(m.toques).toEqual({})
+  expect(sembrarEditados(m, ['src/a.ts'])).toBe(m)
 })

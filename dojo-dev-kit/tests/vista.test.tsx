@@ -1,6 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { modeloVacio } from '../hooks/modelo'
+import { dimensionesMapa } from '../hooks/vista'
 import { leerPlan } from '../hooks/plan'
 import type { Modelo } from '../hooks/modelo'
 
@@ -22,11 +23,14 @@ const SUPERFICIES = ['terminal', 'desktop'] as const
 const PLAN = '/p/docs/carrito/plan.md'
 const FORMA: Record<string, string> = {
   activo: 'activo-1',
-  modelo: 'modelo-1',
+  modelo: 'modelo-2',
   estado: 'estado-1',
   plan: 'plan-1',
   leido: 'leido-1',
   huella: 'huella-1',
+  perfiles: 'perfiles-1',
+  apariencia: 'apariencia-1',
+  delPlan: 'delplan-1',
 }
 
 // El plan: diez tasks del dominio pagos.
@@ -79,12 +83,12 @@ for (const surface of SUPERFICIES) {
     await ui.unmount()
   })
 
-  test(`${surface}: fila de fases separadas por «│», la actual con ●`, async ($, on) => {
+  test(`${surface}: riel de fases unidas por «─», la actual con ◉`, async ($, on) => {
     motor(on, { activo: true, plan: PLAN, leido: LEIDO })
 
     const ui = await $.ui.mount({ ...PANE, surface })
-    const fila = await ui.find({ type: 'Text', text: /Plan │/ })
-    expect(fila?.text).toBe('● Plan │ ○ Tasks │ ○ anti-slop │ ○ thermos │ ○ gate │ ○ Informe')
+    const fila = await ui.find({ type: 'Text', text: /◉ Plan/ })
+    expect(fila?.text).toBe(' ◉ Plan  ─ ○ Tasks ─ ○ anti-slop ─ ○ thermos ─ ○ gate ─ ○ Informe')
     await ui.unmount()
   })
 
@@ -124,8 +128,8 @@ for (const surface of SUPERFICIES) {
     motor(on, { activo: true, modelo, plan: PLAN, leido: LEIDO })
 
     const ui = await $.ui.mount({ ...PANE, surface })
-    const fila = await ui.find({ type: 'Text', text: /7\/10/ })
-    expect(fila?.text).toContain('pagos')
+    const fila = await ui.find({ type: 'Text', text: /^pagos/ })
+    expect(fila?.text).toContain('7/10')
     expect(fila?.text).toContain('T1 ✓')
     expect(fila?.text).toContain('T8 ⟳')
     expect(fila?.text).toContain('T9 ·')
@@ -174,9 +178,9 @@ test('agentes: idle se dibuja, los terminados no', async ($, on) => {
   motor(on, { activo: true, modelo, plan: PLAN, leido: LEIDO })
 
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  const fila = await ui.find({ type: 'Text', text: /Agentes/ })
-  expect(fila?.text).toContain('✻ qa (idle 0 min)')
-  for (const n of ['viejo', 'roto', 'muerto']) expect(fila?.text).not.toContain(n)
+  expect((await ui.find({ type: 'Text', text: /Agentes/ }))?.text).toContain('1 en espera')
+  expect((await ui.find({ type: 'Text', text: /^· qa/ }))?.text).toMatch(/^· qa +idle 0 min$/)
+  for (const n of ['viejo', 'roto', 'muerto']) expect(await ui.find({ type: 'Text', text: new RegExp(n) })).toBeUndefined()
   await ui.unmount()
 })
 
@@ -319,4 +323,141 @@ test('la huella consultada manda en el veredicto: distinta es desactualizado, va
   expect(await gate(H)).toContain('Gate: verde · thermos: ok')
   expect(await gate('o'.repeat(64))).toContain('Gate: desactualizado · thermos: desactualizado')
   expect(await gate('')).toContain('Gate: sin veredicto · thermos: sin veredicto')
+})
+
+test('sin TaskCreate: el avance y la fase salen de los agentes «<rol>-t<N>»', async ($, on) => {
+  const modelo = modeloCon((m) => {
+    m.agentes.a1 = { nombre: 'frontend-t1', tipo: 'Frontend', estado: 'idle', ultimaActividad: Date.now() }
+    m.agentes.a2 = { nombre: 'qa-t1', tipo: 'QA', estado: 'idle', ultimaActividad: Date.now() }
+    m.agentes.a3 = { nombre: 'frontend-t2', tipo: 'Frontend', estado: 'running', ultimaActividad: Date.now() }
+  })
+  motor(on, { activo: true, modelo, plan: PLAN, leido: LEIDO })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const fila = (await ui.find({ type: 'Text', text: /^pagos/ }))?.text
+  // QA de T1 terminó, pero sin TaskUpdate no se sabe si aprobó: «?», no cuenta como hecha.
+  expect(fila).toContain('0/10')
+  expect(fila).toContain('T1 ?')
+  expect(fila).toContain('T2 ⟳')
+  expect((await ui.find({ type: 'Text', text: /Paquete:/ }))?.text).toContain('fase: Tasks')
+  await ui.unmount()
+})
+
+test('anti-slop de otro plan no se muestra: queda «sin veredicto»', async ($, on) => {
+  const estado = { ok: true, valor: { version: 1, plan: 'docs/viejo/plan.md', antiSlop: { estado: 'igual' } } }
+  motor(on, { activo: true, plan: PLAN, leido: LEIDO, estado })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect((await ui.find({ type: 'Text', text: /Gate:/ }))?.text).toContain('anti-slop: sin veredicto')
+  await ui.unmount()
+})
+
+test('agentes: idle con último editado → «últ. <ruta>»', async ($, on) => {
+  const modelo = modeloCon((m) => {
+    m.agentes.a1 = { nombre: 'frontend-t1', tipo: 'Frontend', estado: 'idle', ultimaActividad: Date.now(), ultimoEditado: { ruta: 'src/x.ts', en: 1 } }
+  })
+  motor(on, { activo: true, modelo, plan: PLAN, leido: LEIDO })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect((await ui.find({ type: 'Text', text: /^· frontend-t1/ }))?.text).toMatch(/^· frontend-t1 +últ\. src\/x\.ts$/)
+  await ui.unmount()
+})
+
+test('un modelo guardado con la forma vieja (modelo-1) se ignora sin romper el dibujo', async ($, on) => {
+  const viejo = { agentes: { a1: { nombre: 'viejo', tipo: 'x', estado: 'running', ultimaActividad: 0 } }, tasks: {}, permisos: {}, preguntas: {}, editados: [] }
+  const semilla: Record<string, [string, unknown]> = {
+    activo: ['activo-1', true],
+    plan: ['plan-1', PLAN],
+    leido: ['leido-1', LEIDO],
+    modelo: ['modelo-1', viejo],
+  }
+  on('state.get', async (_: unknown, e: any, next: any) => {
+    const v = semilla[e.key]
+    return v ? { value: { value: { shape: v[0], value: v[1] }, version: 1 }, version: 1 } : next(e)
+  })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect((await ui.find({ type: 'Text', text: /sin agentes activos/ }))?.text).toBe('sin agentes activos')
+  await ui.unmount()
+})
+
+// --- mapa braille ------------------------------------------------------------
+const ANCHO = { ...PANE.props, bodyColumns: 120, scroll: { offset: 0, bodyRows: 18 } }
+const EDITADO = 'src/carrito/cupon.ts'
+const PERFIL_X = { lineas: 3, filas: [[0, 10], [2, 14], [0, 3]] }
+const conEditado = () =>
+  modeloCon((m) => {
+    m.editados.push(EDITADO)
+  })
+
+test('terminal ancho con un editado → Raster del mapa y la columna conserva Avance y Gate', async ($, on) => {
+  motor(on, { activo: true, plan: PLAN, leido: LEIDO, modelo: conEditado(), perfiles: { [EDITADO]: PERFIL_X } })
+
+  const ui = await $.ui.mount({ ...PANE, props: ANCHO, surface: 'terminal' })
+  expect(await ui.find({ type: 'Raster' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Avance/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Gate:/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('sin mapa: escritorio, terminal estrecho, sin color o sin archivos', async ($, on) => {
+  const semilla: Record<string, unknown> = { activo: true, plan: PLAN, leido: LEIDO, modelo: conEditado() }
+  motor(on, semilla)
+  const hayRaster = async (surface: 'terminal' | 'desktop', props: object) => {
+    const ui = await $.ui.mount({ ...PANE, props, surface } as any)
+    const r = await ui.find({ type: 'Raster' })
+    await ui.unmount()
+    return r !== undefined
+  }
+
+  expect(await hayRaster('desktop', ANCHO)).toBe(false)
+  expect(await hayRaster('terminal', PANE.props)).toBe(false)
+  semilla.apariencia = { paleta: 'ninguna', movimiento: true }
+  expect(await hayRaster('terminal', ANCHO)).toBe(false)
+  semilla.apariencia = { paleta: 'oscura', movimiento: true }
+  semilla.modelo = modeloVacio()
+  expect(await hayRaster('terminal', ANCHO)).toBe(false)
+})
+
+test('con mapa, «Te necesitan» va completa a todo el ancho', async ($, on) => {
+  const modelo = conEditado()
+  modelo.agentes.a1 = { nombre: 'backend', tipo: 'Backend', estado: 'running', ultimaActividad: Date.now() }
+  modelo.permisos.t1 = { agenteId: 'a1', tool: 'Bash', desde: Date.now() }
+  motor(on, { activo: true, plan: PLAN, leido: LEIDO, modelo })
+
+  const ui = await $.ui.mount({ ...PANE, props: ANCHO, surface: 'terminal' })
+  expect(await ui.find({ type: 'Raster' })).toBeDefined()
+  expect((await ui.find({ type: 'Text', text: /Te necesitan/ }))?.text).toContain('backend espera un permiso (Bash)')
+  await ui.unmount()
+})
+
+test('dimensionesMapa: umbral de columnas y mínimo de filas', () => {
+  expect(dimensionesMapa(83, 18, 0)).toBeUndefined()
+  expect(dimensionesMapa(120, 18, 0)).toEqual({ columnas: 85, filas: 15 })
+  expect(dimensionesMapa(120, 18, 2)).toEqual({ columnas: 85, filas: 13 })
+  expect(dimensionesMapa(120, 8, 0)).toBeUndefined()
+})
+
+test('con mapa, cada veredicto va en su línea de la columna', async ($, on) => {
+  motor(on, { activo: true, plan: PLAN, leido: LEIDO, modelo: conEditado(), perfiles: { [EDITADO]: PERFIL_X } })
+
+  const ui = await $.ui.mount({ ...PANE, props: ANCHO, surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /^Gate:/ }))?.text).toBe('Gate: sin veredicto')
+  expect((await ui.find({ type: 'Text', text: /^thermos:/ }))?.text).toBe('thermos: sin veredicto')
+  expect((await ui.find({ type: 'Text', text: /^anti-slop:/ }))?.text).toBe('anti-slop: sin veredicto')
+  await ui.unmount()
+})
+
+test('un fallo del mapa no tumba el panel: queda el layout sin mapa', async ($, on) => {
+  const roto = { lineas: 3, filas: null }
+  motor(on, { activo: true, plan: PLAN, leido: LEIDO, modelo: conEditado(), perfiles: { [EDITADO]: roto } })
+
+  const ui = await $.ui.mount({ ...PANE, props: ANCHO, surface: 'terminal' })
+  expect(await ui.find({ type: 'Raster' })).toBeUndefined()
+  expect((await ui.find({ type: 'Text', text: /Gate:/ }))?.text).toContain('Gate: sin veredicto')
+  await ui.unmount()
+})
+
+test('dimensionesMapa: acota a lo que acepta un Raster (512 × 256)', () => {
+  expect(dimensionesMapa(1000, 400, 0)).toEqual({ columnas: 512, filas: 256 })
 })

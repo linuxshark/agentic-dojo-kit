@@ -34,6 +34,7 @@ declare module 'claude-code' {
             estado: 'pending' | 'running' | 'waiting' | 'idle' | 'completed' | 'failed' | 'killed'
             ultimaActividad: number
             editando?: string
+            ultimoEditado?: { ruta: string; en: number }
           }
         >
         tasks: Record<
@@ -42,7 +43,7 @@ declare module 'claude-code' {
             id: string
             titulo: string
             n?: number
-            estado: 'pending' | 'in_progress' | 'completed'
+            estado: 'pending' | 'in_progress' | 'revisada' | 'completed'
             reaperturas: number
           }
         >
@@ -50,6 +51,7 @@ declare module 'claude-code' {
         preguntas: Record<string, { agenteId?: string; desde: number }>
         ultimaEdicion?: number
         editados: string[]
+        toques: Record<string, number>
       }>
       estado: Shaped<
         | { ok: true; valor: EstadoDelArchivo | null }
@@ -64,6 +66,11 @@ declare module 'claude-code' {
       } | null>
       // Huella consultada por el último tick: `null` no consultada, `''` sin resultado.
       huella: Shaped<string | null>
+      // Perfiles del mapa (espeja `Perfil` de hooks/perfil.ts); `null` si no se pudo leer.
+      perfiles: Shaped<Record<string, { lineas: number; filas: [number, number][] } | null>>
+      // Espeja `Apariencia` de hooks/vista.tsx.
+      apariencia: Shaped<{ paleta: 'oscura' | 'clara' | 'ninguna'; movimiento: boolean }>
+      delPlan: Shaped<string[]>
     }
   }
 }

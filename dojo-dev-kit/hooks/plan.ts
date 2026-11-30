@@ -7,10 +7,10 @@ export type PlanLeido = {
 
 // Tipo estructural mínimo: compatible con el `Modelo` de modelo.ts.
 export type ModeloMinimo = {
-  tasks: Record<string, { n?: number; titulo?: string; estado: 'pending' | 'in_progress' | 'completed' }>
+  tasks: Record<string, { n?: number; titulo?: string; estado: 'pending' | 'in_progress' | 'revisada' | 'completed' }>
 }
 
-export type TaskDeDominio = { etiqueta: string; estado: 'pending' | 'in_progress' | 'completed' }
+export type TaskDeDominio = { etiqueta: string; estado: 'pending' | 'in_progress' | 'revisada' | 'completed' }
 export type Avance = { dominio: string; hechas: number; total: number; tasks: TaskDeDominio[] }
 
 const SIN_DOMINIO = 'sin dominio'

@@ -1,6 +1,7 @@
 // Fase y alertas de intervención. Puro: sin `$`.
 import { FASES, MINUTO, SIN_VEREDICTO, efectivo } from './estado'
 import type { Estado, EstadoObservado, Fase } from './estado'
+import { conRespaldo } from './modelo'
 import type { Modelo } from './modelo'
 
 export type { Estado, Fase }
@@ -162,6 +163,8 @@ export function alertas(
 
 export type Situacion = {
   valor: Estado | null
+  // El modelo con las tasks de respaldo: el avance de la vista sale de aquí.
+  modelo: Modelo
   enCurso: string | undefined
   fase: Fase
   veredictos: Veredictos
@@ -180,13 +183,16 @@ export function situacion(
 ): Situacion {
   const valor = efectivo(obs)
   const enCurso = plan || valor?.plan || undefined
-  const v = veredictos(valor, modelo, enCurso, huellaActual)
+  // Sin TaskCreate, el avance sale de los nombres de los agentes (respaldo de modelo.ts).
+  const m = conRespaldo(modelo)
+  const v = veredictos(valor, m, enCurso, huellaActual)
 
   return {
     valor,
+    modelo: m,
     enCurso,
-    fase: faseDe(modelo, valor, v),
+    fase: faseDe(m, valor, v),
     veredictos: v,
-    alertas: alertasDe(modelo, valor, v, ahora, umbralMin, huellaActual),
+    alertas: alertasDe(m, valor, v, ahora, umbralMin, huellaActual),
   }
 }

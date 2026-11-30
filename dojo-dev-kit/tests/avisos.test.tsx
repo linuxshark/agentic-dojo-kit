@@ -45,6 +45,11 @@ function motor(on: any, semilla: Semilla = {}) {
   const lecturasPlan: string[] = []
   const procesos: { argv: readonly string[]; init?: unknown }[] = []
   const proceso = { exitCode: 0, stdout: `${H}\n`, stderr: '' }
+  const gits: { argv: readonly string[]; init?: any }[] = []
+  const lecturasCrudas: any[] = []
+  const git = { exitCode: 0, stdout: '', prefijo: '' }
+  const blits: any[] = []
+  const blitResponde: { deny?: string } = {}
   const escrituras: Record<string, number> = {}
   // Retiene la próxima lectura de `activo` y la responde `false`: un tick que encuentra el mod apagado.
   const bloqueo: { pedir: boolean; suelta?: () => void } = { pedir: false }
@@ -57,9 +62,12 @@ function motor(on: any, semilla: Semilla = {}) {
     avisadas: 'avisadas-1',
     estado: 'estado-1',
     plan: 'plan-1',
-    modelo: 'modelo-1',
+    modelo: 'modelo-2',
     leido: 'leido-1',
     huella: 'huella-1',
+    perfiles: 'perfiles-1',
+    apariencia: 'apariencia-1',
+    delPlan: 'delplan-1',
   }
 
   on('state.get', async (_: unknown, e: any, next: any) => {
@@ -87,6 +95,7 @@ function motor(on: any, semilla: Semilla = {}) {
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
   on('fs.read', (_: unknown, e: any) => {
+    lecturasCrudas.push(e)
     if (e.path !== RUTA) {
       lecturasPlan.push(e.path)
 
@@ -98,9 +107,18 @@ function motor(on: any, semilla: Semilla = {}) {
     return { value: datos.texto }
   })
   on('process.run', (_: unknown, e: any) => {
+    if (e.argv[0] === 'git') {
+      gits.push({ argv: e.argv, init: e.init })
+      if (e.argv[1] === 'rev-parse') return { value: { exitCode: 0, stdout: `${git.prefijo}\n`, stderr: '' } }
+      return { value: { exitCode: git.exitCode, stdout: git.stdout, stderr: '' } }
+    }
     procesos.push({ argv: e.argv, init: e.init })
 
     return { value: { ...proceso } }
+  })
+  on('ui.blit', (_: unknown, e: any) => {
+    blits.push(e)
+    return blitResponde.deny ? { deny: blitResponde.deny } : { value: {} }
   })
   on('agent.list', () => ({ value: [] }))
   on('ui.toast', (_: unknown, e: any) => {
@@ -119,7 +137,7 @@ function motor(on: any, semilla: Semilla = {}) {
     return { value: { isSent: true, channel: 'test' } }
   })
 
-  return { reloj, datos, lecturas, lecturasPlan, procesos, proceso, escrituras, bloqueo, toasts, sonidos, notificaciones, atoms }
+  return { lecturasCrudas, reloj, datos, lecturas, lecturasPlan, procesos, proceso, gits, git, blits, blitResponde, escrituras, bloqueo, toasts, sonidos, notificaciones, atoms }
 }
 
 async function encender($: any) {
@@ -346,6 +364,17 @@ test('el plan se lee en el tick y queda en el atom leido', async ($, on) => {
   expect(m.atoms.leido).toEqual({ dominios: ['pagos'], tasks: { 1: { titulo: 'a', dominios: ['pagos'] } } })
 })
 
+test('un cd del shell no pierde el plan: se lee desde la raíz del proyecto, no desde el cwd', async ($, on) => {
+  const m = motor(on, { plan: 'docs/x/plan.md' })
+  on('session.root', () => ({ value: '/repo' }))
+  on('session.cwd', () => ({ value: '/repo/frontend/src' }))
+  m.datos.plan = 'Dominios: pagos\n## Task 1 — a\n'
+  await encender($)
+
+  await m.reloj.advance(2000)
+  expect(m.lecturasPlan).toEqual(['/repo/docs/x/plan.md'])
+})
+
 test('plan ilegible en el tick: leido queda null', async ($, on) => {
   const m = motor(on, { plan: 'docs/x/plan.md', leido: { dominios: [], tasks: {} } })
   await encender($)
@@ -379,4 +408,117 @@ test('el timer viejo no cancela al nuevo: solo detiene el suyo', async ($, on) =
   const antes = m.lecturas.length
   await m.reloj.advance(2000)
   expect(m.lecturas.length).toBe(antes + 1)
+})
+
+// --- mapa braille ------------------------------------------------------------
+const EDITADO = 'src/carrito/cupon.ts'
+
+test('tick: lee el perfil de un editado una vez; ilegible queda null', async ($, on) => {
+  const m = motor(on, { plan: PLAN, modelo: { agentes: {}, tasks: {}, permisos: {}, preguntas: {}, editados: [EDITADO], toques: {} } })
+  m.datos.plan = 'línea\n  otra\n'
+  await encender($)
+
+  await m.reloj.advance(2000)
+  const delEditado = () => m.lecturasPlan.filter((r) => r.endsWith(EDITADO)).length
+  expect(delEditado()).toBe(1)
+  expect((m.atoms.perfiles as any)?.[EDITADO]?.lineas).toBe(2)
+  await m.reloj.advance(2000)
+  expect(delEditado()).toBe(1)
+})
+
+test('tick: archivo que no se puede leer → perfil null', async ($, on) => {
+  const m = motor(on, { plan: PLAN, modelo: { agentes: {}, tasks: {}, permisos: {}, preguntas: {}, editados: [EDITADO], toques: {} } })
+  await encender($)
+
+  await m.reloj.advance(2000)
+  expect((m.atoms.perfiles as any)?.[EDITADO]).toBeNull()
+})
+
+test('encender consulta git status en la raíz y siembra solo lo que está al alcance del plan', async ($, on) => {
+  const m = motor(on, { plan: PLAN })
+  on('session.root', () => ({ value: '/repo' }))
+  m.datos.plan = '## Task 1 — a\nEdita `src/carrito/a.ts`.\n'
+  m.git.stdout = ' M app/src/carrito/a.ts\0?? app/src/carrito/b.ts\0?? app/notas-sueltas.txt\0 M app/src/otro/c.ts\0'
+  m.git.prefijo = 'app/'
+  await encender($)
+  const status = m.gits.find((g) => g.argv[1] === 'status')
+  expect(status?.argv).toEqual(['git', 'status', '--porcelain', '-z', '--untracked-files=all'])
+  expect(status?.init?.cwd).toBe('/repo')
+
+  await m.reloj.advance(2000)
+  expect((m.atoms.modelo as any)?.editados).toEqual(['src/carrito/a.ts', 'src/carrito/b.ts'])
+})
+
+test('git status con error no siembra nada', async ($, on) => {
+  const m = motor(on, { plan: PLAN })
+  m.datos.plan = 'Edita `src/a.ts`.\n'
+  m.git.exitCode = 128
+  m.git.stdout = ' M src/a.ts\0'
+  await encender($)
+  await m.reloj.advance(2000)
+
+  expect((m.atoms.modelo as any)?.editados ?? []).toEqual([])
+})
+
+const PANE_ANCHO = {
+  plugin: 'dojo-dev-kit',
+  component: 'Pane',
+  requestId: 'dojo-dev-kit',
+  surface: 'terminal',
+  props: { title: 'Paquete', isFocused: false, bodyColumns: 120, placement: 'inline', scroll: { offset: 0, bodyRows: 18 }, view: {} },
+} as const
+
+function conPulso(): Record<string, unknown> {
+  const ahora = Date.now()
+  return {
+    plan: PLAN,
+    perfiles: { [EDITADO]: { lineas: 3, filas: [[0, 10], [2, 14], [0, 3]] } },
+    modelo: {
+      agentes: { a1: { nombre: 'backend-t4', tipo: 'x', estado: 'running', ultimaActividad: ahora, ultimoEditado: { ruta: EDITADO, en: ahora } } },
+      tasks: {},
+      permisos: {},
+      preguntas: {},
+      editados: [EDITADO],
+      toques: { [EDITADO]: ahora },
+    },
+  }
+}
+
+test('animación: con movimiento hace blits; /panel off los detiene', async ($, on) => {
+  const m = motor(on, conPulso())
+  await encender($)
+  const ui = await $.ui.mount(PANE_ANCHO as any)
+
+  await m.reloj.advance(400)
+  expect(m.blits.length).toBeGreaterThan(0)
+  expect(m.blits[0].key).toBe('mapa')
+  await $.command.run({ command: 'panel', args: 'off', origin: ORIGEN, presentation: PRESENTACION })
+  const tras = m.blits.length
+  await m.reloj.advance(1000)
+  expect(m.blits.length).toBe(tras)
+  await ui.unmount()
+})
+
+test('animación: un blit denegado detiene el timer', async ($, on) => {
+  const m = motor(on, conPulso())
+  m.blitResponde.deny = 'otro tamaño'
+  await encender($)
+  const ui = await $.ui.mount(PANE_ANCHO as any)
+
+  await m.reloj.advance(400)
+  expect(m.blits.length).toBe(1)
+  await m.reloj.advance(1000)
+  expect(m.blits.length).toBe(1)
+  await ui.unmount()
+})
+
+test('tick: un binario (con NUL) no tiene textura: perfil null; la lectura pide un tope de bytes', async ($, on) => {
+  const m = motor(on, { plan: PLAN, modelo: { agentes: {}, tasks: {}, permisos: {}, preguntas: {}, editados: [EDITADO], toques: {} } })
+  m.datos.plan = 'RIFF\0\0WAVE'
+  await encender($)
+
+  await m.reloj.advance(2000)
+  expect((m.atoms.perfiles as any)?.[EDITADO]).toBeNull()
+  const lectura = m.lecturasCrudas.find((e) => e.path.endsWith(EDITADO))
+  expect(lectura?.length ?? lectura?.options?.length).toBe(64 * 1024 + 1)
 })

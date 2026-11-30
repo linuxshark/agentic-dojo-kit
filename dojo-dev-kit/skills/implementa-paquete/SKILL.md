@@ -44,8 +44,12 @@ los mensajes van al nombre del teammate. El modelo de cada rol está en el `mode
 - Un plan en cadena (lo normal) va **en serie**: un agente nuevo y acotado por task, que recibe lo que dice «Dispatch»
   de `qa.md`, no el paquete entero. En paralelo solo las tasks que el plan marque independientes. No crees agentes «por
   si acaso»: un agente que no trabaja igual cuesta tokens.
-- Las tasks del team (`TaskCreate`) se titulan `T<N> — <título>` como en el plan (`T3 — cupones del carrito`): el panel
-  cuenta el avance por ese prefijo.
+- **Antes de lanzar el primer agente**, crea con `TaskCreate` una task por cada `## Task N` del plan, titulada
+  `T<N> — <título>` como en el plan (`T3 — cupones del carrito`). Al lanzar su agente, `TaskUpdate status: in_progress`;
+  cuando QA la aprueba, `TaskUpdate status: completed`. El panel cuenta el avance y la fase por esas tasks: sin ellas
+  queda en «Plan» aunque el team avance.
+- Nombra a cada agente `<rol>-t<N>` (`frontend-t3`, `qa-t3`): si faltara una task, el panel deduce de ahí el avance
+  como respaldo, pero nunca la marca hecha (QA pudo rechazarla).
 - Codex (`codex:codex-rescue`, si el proyecto lo tiene) es opcional y solo en tasks marcadas `[Codex]`: di qué se le
   pidió y qué volvió; nada se acepta sin revisión; dos fallos y la task vuelve al lead.
 

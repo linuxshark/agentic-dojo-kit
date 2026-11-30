@@ -15,8 +15,14 @@ export function pideMod(texto: string): boolean {
   return FRASE.test(normalizar(texto))
 }
 
-export function abrir($: { ui: { open: (a: { id: string; title: string }) => Promise<unknown> } }) {
-  return $.ui.open({ id: PANE, title: 'Paquete' })
+// Filas que pide el panel cuando puede llevar el mapa (el bloque sobre el prompt; el dock lo ignora).
+export const FILAS_CON_MAPA = 18
+
+export function abrir(
+  $: { ui: { open: (a: { id: string; title: string; rows?: number }) => Promise<unknown> } },
+  conMapa = false,
+) {
+  return $.ui.open(conMapa ? { id: PANE, title: 'Paquete', rows: FILAS_CON_MAPA } : { id: PANE, title: 'Paquete' })
 }
 
 // Limpia `.`/`..` de una ruta: relativa al cwd si la ruta está bajo él o es relativa; con `/` siempre.
