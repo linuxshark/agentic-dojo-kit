@@ -17,16 +17,26 @@ Muestra, al lado del chat, cómo va el team que implementa un paquete y te avisa
 preguntas sin leer el chat: **¿me necesitan?** y **¿van bien?**
 
 ```
-✻ Paquete: carrito · fase: Tasks                                        27:05
-● Plan ─  ◉ Tasks  ─ ○ anti-slop ─ ○ thermos ─ ○ gate ─ ○ Informe
-El team implementa las tasks del plan
- ⚠ Te necesitan  backend espera un permiso (Bash)
-carrito ─────────────── pagos ───────────  │ docs/carrito/plan.md
-⣿⣿⣿⣿⣷⣶⣶⡆⣿⣿⣿⣿⡇  ⣀⣀⣀⣀⡀⣿⣿⣿⡇               │ Avance  3/6 tasks ─────────
-⣿⣿ backend-t4 ⣿⡇⣿⣿  ⣿⣿⣿⣿⡇⣿⣿⣿⡇               │ pagos   ███████░░░ 3/4  T1 ✓ …
-⠿⠿⠿⠿⠿⠿⠇⠿⠿⠿⠿⠿⠇  ⠉⠉⠉⠉⠁⠿⠿⠿⠇               │ Agentes  1 editando ───────
-                                           │ ✻ backend-t4  edita cupon.ts
-                                           │ Gate: sin veredicto
+╭────────────────────────────────────────────────────────────────────────────────────────────────✕─╮
+│ ✻ Paquete: carrito · fase: Tasks                                                            1:22 │
+│ ● Plan ─  ◉ Tasks  ─ ○ anti-slop ─ ○ thermos ─ ○ gate ─ ○ Informe                                │
+│ El team implementa las tasks del plan                                                            │
+│ pagos ──────────────────────────────────── correo ──────────  docs/carrito/plan.md               │
+│ ⢩⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣶⣶⣶⣶⠶⠄  ⠩⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠷⠶⠦⠤⠤  ⠙⣿⣿⣿⣿⣿⣿⣿⣿⣿⣉⣁⣀      Avance  0/6 tasks ───────────────  │
+│ ⠐⣛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⡭⠍⠉⠉⠉⠉⠉⠁   ⠐⣿⣿⣿⣿⣿⣿⣿⣿⣟⣛⣛⣛⣉⣉⡉   ⠈⢽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⡤⠤⠤⠤⠤  pagos    ░░░░░░░░░░ 0/4   T1 ·  T… │
+│  ⠛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠿⠿⠿⠋⠁ ⠰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣛⣉⣉⣉⡉⠉   ⠠⣾⣿⣿⣿⣿⣿⣿⣿⣛⣛⣓⣒⣂⣀⣀   correo   ░░░░░░░░░░ 0/2   T5 ·  T… │
+│ ⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠶⠶⠒ ⢐⣻⣿⣿⣿⣿⣿⣿⣿⡿⠖⠒⠒⠒⠒    ⢠⣽⣿⣿⣿⣿⣿⣿⣿⡿⠭⠭⠭⠥⠤⠤   Agentes  1 en espera ────────────  │
+│ ⠐⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠿⠿⠿⠭⠤⠤⠄⠨⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⣭⡤  ⢨⣿⣿⣿⣿⣿⣿⣿⣿⣯⣍⣉⣉⠉⠉    · backend-t4    idle 0 min         │
+│ ⠘⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⣭⣭⠍⠉⠁ ⠘⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⠭⠭⠭⠉⠉  ⠨⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣶⣶⣶⣶⣖⠒⠂ Gate: sin veredicto                │
+│ ⡰⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠷⠶⠶⠶⠖⠒⠂  ⢀⣾⣿⣿⠿⠿⠿⠿⠿⠟⠛⠛⠛⠛⠉⠉⠉⠉  ⣿⣿⣿⣿⣿⣿⣿⣿⠿⠿⠷⠶⠤⠤⠤⠤⠄ thermos: sin veredicto             │
+│ ⢒⣒⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣖⣂⡀        ⢲⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣤⣀⣀⣀⡀  ⢰⣾⣿⡿⠿⠿⠿⠿⠿⠟⠛⠛⠛⠛⠛⠉⠁  anti-slop: sin veredicto           │
+│  ⠛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣭⠭⠭⠭⠭⠭  ⢽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣶⣤⡤⠤⠄ ⢶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣀⣀⣀⡀                                       │
+│ ⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⡭⠤⠤⠄  ⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡶⠶⠦⠤⠄  ⢨⣿⣿⣿⣿⣿⣿⣿⣿⣛⣒⣒⣒⣒                                        │
+│ ⢀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠿⠿⠿⠿⠿⠦   ⢐⣾⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⠭     ⠘⣻⣿⣿⣿⣿⣿⣿⣿⣯⣍⣉⣉⠉                                        │
+│ ⢈⣉⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⣭⣭⣭⣭⣤⡤⠤⠄⠐⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⡤⠤⠤⠤⠤⠄⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣶⡶⠒⠂                                    │
+│ ⢐⣛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣶⣶⣶⣶⣒⣒⣂ ⠈⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠷⠶⠶⠖   ⢐⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⠶⠦⠤⠄                                     │
+│ ⠌⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠒⠒⠒⠒⠒⠂  ⠨⠽⠿⠿⠛⠛⠛⠛⠛⠛⠛⠒⠒⠒⠒⠒⠒⠒⠂⠐⠛⠛⠋⠉⠉⠉⠉⠉⠉⠉⠁                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
 **Mapa braille** (solo en terminal, con el panel en el bloque sobre el prompt y al menos 84 columnas): los archivos
