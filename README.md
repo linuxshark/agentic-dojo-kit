@@ -35,14 +35,31 @@ las copias se desvían):
 El panel responde lo último y te avisa con toast, sonido y, si quieres, notificación push:
 
 ```
-Paquete: carrito · fase: Tasks                                       27:05
-○ Plan │ ● Tasks │ ○ anti-slop │ ○ thermos │ ○ gate │ ○ Informe
-⚠ Te necesitan: backend espera un permiso (Bash)
-pagos    ███████░░░ 3/4   T1 ✓  T2 ✓  T3 ✓  T4 ⟳
-correo   ██████████ 2/2   T5 ✓  T6 ✓
-Agentes  ✻ backend (idle 4 min) · ✻ qa (idle 1 min)
-Gate: sin veredicto · thermos: sin veredicto · anti-slop: igual
+╭────────────────────────────────────────────────────────────────────────────────────────────────✕─╮
+│ ✻ Paquete: carrito · fase: Tasks                                                            1:22 │
+│ ● Plan ─  ◉ Tasks  ─ ○ anti-slop ─ ○ thermos ─ ○ gate ─ ○ Informe                                │
+│ El team implementa las tasks del plan                                                            │
+│ pagos ──────────────────────────────────── correo ──────────  docs/carrito/plan.md               │
+│ ⢩⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣶⣶⣶⣶⠶⠄  ⠩⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠷⠶⠦⠤⠤  ⠙⣿⣿⣿⣿⣿⣿⣿⣿⣿⣉⣁⣀      Avance  0/6 tasks ───────────────  │
+│ ⠐⣛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⡭⠍⠉⠉⠉⠉⠉⠁   ⠐⣿⣿⣿⣿⣿⣿⣿⣿⣟⣛⣛⣛⣉⣉⡉   ⠈⢽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⡤⠤⠤⠤⠤  pagos    ░░░░░░░░░░ 0/4   T1 ·  T… │
+│  ⠛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠿⠿⠿⠋⠁ ⠰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣛⣉⣉⣉⡉⠉   ⠠⣾⣿⣿⣿⣿⣿⣿⣿⣛⣛⣓⣒⣂⣀⣀   correo   ░░░░░░░░░░ 0/2   T5 ·  T… │
+│ ⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠶⠶⠒ ⢐⣻⣿⣿⣿⣿⣿⣿⣿⡿⠖⠒⠒⠒⠒    ⢠⣽⣿⣿⣿⣿⣿⣿⣿⡿⠭⠭⠭⠥⠤⠤   Agentes  1 en espera ────────────  │
+│ ⠐⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠿⠿⠿⠭⠤⠤⠄⠨⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⣭⡤  ⢨⣿⣿⣿⣿⣿⣿⣿⣿⣯⣍⣉⣉⠉⠉    · backend-t4    idle 0 min         │
+│ ⠘⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⣭⣭⠍⠉⠁ ⠘⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⠭⠭⠭⠉⠉  ⠨⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣶⣶⣶⣶⣖⠒⠂ Gate: sin veredicto                │
+│ ⡰⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠷⠶⠶⠶⠖⠒⠂  ⢀⣾⣿⣿⠿⠿⠿⠿⠿⠟⠛⠛⠛⠛⠉⠉⠉⠉  ⣿⣿⣿⣿⣿⣿⣿⣿⠿⠿⠷⠶⠤⠤⠤⠤⠄ thermos: sin veredicto             │
+│ ⢒⣒⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣖⣂⡀        ⢲⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣤⣀⣀⣀⡀  ⢰⣾⣿⡿⠿⠿⠿⠿⠿⠟⠛⠛⠛⠛⠛⠉⠁  anti-slop: sin veredicto           │
+│  ⠛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣭⠭⠭⠭⠭⠭  ⢽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣶⣤⡤⠤⠄ ⢶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣀⣀⣀⡀                                       │
+│ ⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⡭⠤⠤⠄  ⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡶⠶⠦⠤⠄  ⢨⣿⣿⣿⣿⣿⣿⣿⣿⣛⣒⣒⣒⣒                                        │
+│ ⢀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠿⠿⠿⠿⠿⠦   ⢐⣾⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⠭     ⠘⣻⣿⣿⣿⣿⣿⣿⣿⣯⣍⣉⣉⠉                                        │
+│ ⢈⣉⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣭⣭⣭⣭⣭⣭⣤⡤⠤⠄⠐⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⡤⠤⠤⠤⠤⠄⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣶⡶⠒⠂                                    │
+│ ⢐⣛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣶⣶⣶⣶⣒⣒⣂ ⠈⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠷⠶⠶⠖   ⢐⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⠶⠦⠤⠄                                     │
+│ ⠌⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠒⠒⠒⠒⠒⠂  ⠨⠽⠿⠿⠛⠛⠛⠛⠛⠛⠛⠒⠒⠒⠒⠒⠒⠒⠂⠐⠛⠛⠋⠉⠉⠉⠉⠉⠉⠉⠁                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
+
+A la izquierda, el mapa braille: los archivos del paquete agrupados por carpeta, con la textura de su código; se
+encienden al editarse. Aparece en terminal con 84 columnas o más; más estrecho, o en escritorio, el panel queda solo
+con la columna de texto (detalle en [`dojo-dev-kit/README.md`](dojo-dev-kit/README.md#panel-del-paquete)).
 
 ## Qué trae el plugin
 
