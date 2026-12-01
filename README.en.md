@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/dojo-ninja.svg" alt="dojo-dev-kit mascot: a hooded ninja wearing the kanji 道" width="180">
+  <img src="docs/assets/dojo-ninja.svg" alt="dojo-dev-kit mascot: Clawd, the Claude Code mascot, dressed as a ninja in pixel art" width="180">
 </p>
 
 <h1 align="center">agentic-dojo-kit</h1>
