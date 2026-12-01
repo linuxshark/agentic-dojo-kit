@@ -268,6 +268,7 @@ under its own license.
 | ruff | The recommended machine for Python projects, with the kit's ratchet | [astral-sh/ruff](https://github.com/astral-sh/ruff) |
 | golangci-lint | The recommended machine for Go projects, with the kit's ratchet | [golangci/golangci-lint](https://github.com/golangci/golangci-lint) |
 | The two-referee model (machine and judge) | Basis of the `qa` review flow | [Árbitros del Código](https://www.tododeia.com/community/arbitros-del-codigo) |
+| Four-step protocol before merging AI code (real case, minimal diff, assumptions, regression) | The «Código casi correcto» (almost-correct code) checks in `qa` and the report lines of each implementer | [Instagram reel](https://www.instagram.com/reel/DgVvTt4xC66/) |
 | superpowers | The way of working with plans, TDD, subagents and rulings the kit was built with | [obra/superpowers](https://github.com/obra/superpowers) |
 | Claude Security plugin's live view (Anthropic) | Idea behind the panel's braille map: phase rail, file treemap with code texture and flashes. Own code, nothing copied | plugin `claude-security`, marketplace `claude-plugins-official` |
 | Squarified treemap (Bruls, Huizing and van Wijk, 2000) | Layout algorithm of the map (`treemap.ts`) | [Squarified Treemaps](https://doi.org/10.1007/978-3-7091-6783-0_4) |
