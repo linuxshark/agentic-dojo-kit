@@ -136,6 +136,7 @@ trinquete:
 
 **Después:**
 - Confirmar que cada task trae su RED visto y que ningún test es un test que no puede fallar.
+- Confirmar los cuatro chequeos de «Código casi correcto» en cada task.
 - Confirmar que el gate de cierre corrió completo, sin capas saltadas, y que thermos corrió antes (lo informa el lead).
 - Verificar el sign-off de `security` en endpoints nuevos.
 - Revisar en el diff lo que `## Archivos sensibles` declara (contrato siempre aditivo, migraciones nuevas, supresiones).
@@ -159,6 +160,27 @@ protege nada. Rómpelo deliberadamente, confirma que falla y luego restáuralo.
 - No confundas ejecutar una acción con lograr su efecto: leer «pedido confirmado» en un log tras el clic no prueba que el
   pedido cambió de estado. Verifica el efecto, no el acto.
 
+## Código casi correcto
+
+El código generado rara vez falla a lo bruto: falla casi bien. Pasa tests incompletos, se ve limpio en la revisión y se
+rompe en producción con el caso que nadie probó. Cada task cierra con estos cuatro chequeos; el implementador los
+declara en su informe y QA los verifica:
+
+1. **Caso real, no camino feliz.** Además del caso que pide la task, se prueban las variantes reales de la entrada y
+   del estado: otro proveedor u origen, sesión expirada, usuario sin permisos, lista vacía, recurso ajeno. Si el login
+   funciona con correo y contraseña, falta probar el resto de formas de entrar.
+2. **Diff mínimo.** Se toca lo que la task pide. Un archivo fuera de lo que la task nombra o de su dominio se justifica
+   en el informe o se revierte. Si pediste validar un formulario y el diff trae auth, middleware y tres utilidades, no
+   es un arreglo: es un riesgo escondido.
+3. **Supuestos explícitos.** Nombres, tipos, nulos, auth y límites: lo que el código da por hecho se lista en el informe
+   y, donde no lo impone el código o el tipo, se cubre con un test. `user.email.toLowerCase()` supone que `email` nunca
+   llega nulo; en producción llega y cae en runtime.
+4. **Test de regresión.** Todo bug que se arregla (reportado por la persona dueña, visto en el gate, hallado por thermos
+   o encontrado de pasada) entra con un test que lo reproduce y falla antes del arreglo, más sus vecinos de límite:
+   si fallaba con precio 0, también precio negativo (y vacío o máximo, si aplica). Sin ese test, el bug vuelve.
+
+QA reabre la task si falta alguno de los cuatro en el informe o si lo declarado no se sostiene en el diff y los tests.
+
 ## Dispatch
 
 Cuando el lead arma el team, cada implementador recibe:
@@ -173,6 +195,8 @@ Restricciones:
 - Respetar CLAUDE.md, .claude/dojo/<rol>.md si existe, y tu archivo de agente.
 - NO commitear, pushear ni desplegar: los cambios quedan en el working tree (los commits los hace la persona dueña).
 - Antes de reportar «listo»: tests de tu task (RED visto antes del GREEN) y la máquina en verde si el proyecto la tiene.
+- Tu informe declara los cuatro chequeos de «Código casi correcto» de qa.md: casos no felices, archivos fuera de la
+  task, supuestos y test de regresión de cada bug arreglado.
 - Si falta una sección del CLAUDE.md que necesitas, dilo y no inventes.
 - Reportar blockers de inmediato.
 

@@ -58,6 +58,10 @@ Cambios: <archivos y qué cambió>
 RED visto: <test y fallo observado antes de implementar>
 Corrí: <comando> → <resultado>   (uno por línea; «corrí X porque cambió Y»)
 No corrí: <qué y por qué>
+Casos no felices: <estados probados más allá del camino feliz: vacío, error, sin permisos, carga lenta…>
+Archivos fuera de la task: <ninguno | cuáles y por qué>
+Supuestos: <nulos, tipos, auth, límites que el código da por hechos y cómo quedan cubiertos>
+Regresión: <ningún bug arreglado | bug → test que lo reproduce y vecinos de límite>
 UI tocada: <pantallas; si toca foco, diálogos o layout, dilo: cambia qué vuelve a correr>
 Secciones del CLAUDE.md que faltan: <ninguna | cuáles>
 Blockers: <ninguno | cuáles>
