@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/dojo-ninja.svg" alt="Mascota de dojo-dev-kit: un ninja encapuchado con el kanji 道" width="180">
+  <img src="docs/assets/dojo-ninja.svg" alt="Mascota de dojo-dev-kit: Clawd, la mascota de Claude Code, vestido de ninja en pixel art" width="180">
 </p>
 
 <h1 align="center">agentic-dojo-kit</h1>
