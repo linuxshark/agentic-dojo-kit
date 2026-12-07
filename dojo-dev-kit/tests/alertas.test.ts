@@ -45,6 +45,21 @@ test('permiso pendiente: alerta permiso:<id>, intervenir, con push y nombre del 
   expect(a?.texto).toContain('Bash')
 })
 
+test('permiso de un agente: dice el comando y cómo responder', () => {
+  const m = modelo({
+    agentes: { a1: { nombre: 'backend', tipo: 'Backend', estado: 'running', ultimaActividad: AHORA } },
+    permisos: { tu1: { agenteId: 'a1', tool: 'Bash', detalle: 'npm test', desde: AHORA } },
+  })
+  expect(alertas(m, null, PLAN, AHORA, 10)[0]?.texto).toBe(
+    'backend espera un permiso: Bash «npm test» · ↓ elegir agente, Enter abrir',
+  )
+})
+
+test('permiso sin agente: sin la indicación de ↓', () => {
+  const m = modelo({ permisos: { tu1: { tool: 'Bash', desde: AHORA } } })
+  expect(alertas(m, null, PLAN, AHORA, 10)[0]?.texto).toBe('un agente espera un permiso: Bash')
+})
+
 test('pregunta pendiente: alerta pregunta:<id> con push', () => {
   const m = modelo({ preguntas: { tq1: { agenteId: 'a1', desde: AHORA } } })
   expect(alertas(m, null, PLAN, AHORA, 10)).toEqual([

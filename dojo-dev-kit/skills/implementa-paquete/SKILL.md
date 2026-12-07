@@ -59,6 +59,10 @@ los mensajes van al nombre del teammate. El modelo de cada rol está en el `mode
   nunca `main`. Si la rama base no existe, pregunta cuál usar.
 - **Nadie del team commitea, pushea ni despliega.** Todo queda en el working tree; la persona dueña hace commit, push,
   merge, migraciones y despliegue. Si el plan pide commits separados, avisa y espera su commit.
+- **Comandos que pide el team:** un agente corre sin preguntar solo lo de `## Comandos` (hook `permisos.mjs`); lo
+  demás te lo pide a ti. Córrelo tú en la sesión principal, tal cual, con la descripción «<agente> pide: <para qué>»:
+  la persona dueña ve el diálogo de permiso y decide. Aprobado → pásale la salida al agente; rechazado → díselo y que
+  siga sin él. No lo agregues a `## Comandos` salvo que la persona lo pida.
 - **TDD:** RED visto antes del GREEN en cada task.
 - **Rulings, no preguntas:** ante un choque entre plan y spec, manda el spec. Registra en el ledger
   `Ruling: qué — por qué — costo si me equivoco` y sigue. Solo se para por algo irreversible (§4), de seguridad o con

@@ -64,7 +64,7 @@ export const activo = atom({ plugin: 'dojo-dev-kit', key: 'activo' } as const, f
 
 // Lo que el mod observa de la sesión; los reductores puros viven en modelo.ts.
 export const modelo = atom({ plugin: 'dojo-dev-kit', key: 'modelo' } as const, modeloVacio(), {
-  shape: 'modelo-2',
+  shape: 'modelo-3',
 })
 
 // Último estado leído del archivo; `ok: false` es «estado ilegible» y guarda el último bueno.
@@ -394,7 +394,7 @@ export const register: Register = (on, options) => {
     if (id === undefined) return r
     if (r.decision === 'ask') {
       await observar($, (m, ahora) =>
-        alPedirPermiso(m, { toolUseId: id, agenteId: e.agentId, tool: e.tool, ahora }),
+        alPedirPermiso(m, { toolUseId: id, agenteId: e.agentId, tool: e.tool, input: e.input, ahora }),
       )
     } else if (r.decision === 'deny') {
       await observar($, m => alResolverPermiso(m, id))

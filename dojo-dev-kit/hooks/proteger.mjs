@@ -24,7 +24,7 @@ export function listaEfectiva(config) {
 }
 
 /** Parte en segmentos (&& || ; | & salto de línea) y palabras, ignorando separadores entre comillas. */
-function segmentos(comando) {
+export function segmentos(comando) {
   const segs = [];
   let palabras = [];
   let actual = '';

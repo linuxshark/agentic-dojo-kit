@@ -5,6 +5,7 @@ import {
   alLlamarTool,
   alListarAgentes,
   alPedirPermiso,
+  detalleDe,
   alResolverPermiso,
   alTerminarTool,
   conRespaldo,
@@ -33,6 +34,27 @@ test('un permiso pendiente se registra y se va al resolverse', () => {
   const m = alPedirPermiso(modeloVacio(), { toolUseId: 'tu1', agenteId: 'a1', tool: 'Bash', ahora: 10 })
   expect(m.permisos['tu1']).toEqual({ agenteId: 'a1', tool: 'Bash', desde: 10 })
   expect(alResolverPermiso(m, 'tu1').permisos['tu1']).toBeUndefined()
+})
+
+test('detalleDe: Bash da la primera línea del comando recortada', () => {
+  expect(detalleDe('Bash', { command: 'npm test\nmás' })).toBe('npm test')
+  const largo = detalleDe('Bash', { command: 'x'.repeat(60) })!
+  expect(largo.length).toBe(40)
+  expect(largo.endsWith('…')).toBe(true)
+})
+
+test('detalleDe: Bash salta las líneas vacías del principio', () => {
+  expect(detalleDe('Bash', { command: '\n  rm -rf x\nmás' })).toBe('rm -rf x')
+})
+
+test('detalleDe: Edit da el nombre del archivo; sin input, undefined', () => {
+  expect(detalleDe('Edit', { file_path: '/a/b/c.ts' })).toBe('c.ts')
+  expect(detalleDe('Bash', undefined)).toBeUndefined()
+})
+
+test('alPedirPermiso guarda el detalle', () => {
+  const m = alPedirPermiso(modeloVacio(), { toolUseId: 'tu1', tool: 'Bash', input: { command: 'ls' }, ahora: 10 })
+  expect(m.permisos['tu1']?.detalle).toBe('ls')
 })
 
 test('el tool.call con el mismo tool_use_id limpia el permiso', () => {

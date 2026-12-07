@@ -62,7 +62,7 @@ function motor(on: any, semilla: Semilla = {}) {
     avisadas: 'avisadas-1',
     estado: 'estado-1',
     plan: 'plan-1',
-    modelo: 'modelo-2',
+    modelo: 'modelo-3',
     leido: 'leido-1',
     huella: 'huella-1',
     perfiles: 'perfiles-1',

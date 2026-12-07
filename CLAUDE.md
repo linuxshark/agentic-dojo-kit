@@ -34,7 +34,10 @@ Piezas 1 y 2a (hechas): un solo plugin, `dojo-dev-kit/`. Adoptar = instalar el p
   `estado.mjs`. Fixtures en `scripts/fixtures/<nombre>/`, tests `*.test.mjs` al lado.
 - `hooks/hooks.json` — módulo del panel (`register.tsx`) + `PreToolUse` Bash → `hooks/proteger.mjs`, que bloquea
   commit, push, tag y despliegues solo si el proyecto tiene `.claude/dojo/` (config opcional
-  `.claude/dojo/proteger.json`; inválida → lista por defecto y aviso, nunca se desactiva) + `UserPromptExpansion` de
+  `.claude/dojo/proteger.json`; inválida → lista por defecto y aviso, nunca se desactiva) y → `hooks/permisos.mjs`
+  (solo con `agent_id`: allow si todo segmento está en `## Comandos` de `HEAD:CLAUDE.md`, exacto o con argumentos si la
+  línea termina en ` …`, o en la base de lectura; si no, deny «pídeselo al lead»; `.claude/dojo/permisos.json`
+  `{desactivado}`) + `UserPromptExpansion` de
   las dos skills → `hooks/banner.mjs` (banner con la versión de `plugin.json`; solo dibuja).
 - `extras/thermos/` — los dos revisores de thermos; el proyecto los copia a `.claude/agents/` porque thermos los pide
   sin prefijo y los agentes de plugin solo se resuelven con prefijo.
@@ -69,6 +72,7 @@ claude plugin test dojo-dev-kit                  # tests del mod (*.test.ts/tsx 
 claude plugin validate dojo-dev-kit
 node --test dojo-dev-kit/scripts/*.test.mjs     # tests de los scripts (detector, copias, thermos, trinquete, estado)
 node --test dojo-dev-kit/hooks/proteger.test.mjs # tests del hook de protección
+node --test dojo-dev-kit/hooks/permisos.test.mjs # tests del hook de permisos de agentes
 node --test dojo-dev-kit/hooks/banner.test.mjs   # tests del banner
 node --test --test-name-pattern "<texto>" dojo-dev-kit/scripts/estado.test.mjs   # un test de estado.mjs
 node dojo-dev-kit/scripts/generar-aviso.mjs      # regenera dojo-dev-kit/assets/aviso.wav
@@ -86,8 +90,8 @@ cortados ni solapados).
 ## Arquitectura del panel
 
 Entrada: `hooks/hooks.json` → `hooks/register.tsx`, el único módulo con efectos (atoms, timer, fs, process, UI).
-El resto de `hooks/` son funciones puras testeadas por separado (salvo `proteger.mjs`, que no es del panel: es el
-hook de comando, con fs y git):
+El resto de `hooks/` son funciones puras testeadas por separado (salvo `proteger.mjs` y `permisos.mjs`, que no son del
+panel: son hooks de comando, con fs y git):
 
 - `encendido.ts` — `pideMod` (frase exacta «con el mod», sin mayúsculas/tildes), `rutaDelPlan` (extrae el plan del
   prompt), `abrir` / `PANE`.

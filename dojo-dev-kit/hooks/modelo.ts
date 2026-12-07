@@ -24,7 +24,7 @@ export type TaskObservada = {
 export type Modelo = {
   agentes: Record<string, Agente>
   tasks: Record<string, TaskObservada>
-  permisos: Record<string, { agenteId?: string; tool: string; desde: number }>
+  permisos: Record<string, { agenteId?: string; tool: string; detalle?: string; desde: number }>
   preguntas: Record<string, { agenteId?: string; desde: number }>
   ultimaEdicion?: number
   editados: string[]
@@ -57,13 +57,31 @@ function tocar(m: Modelo, agenteId: string | undefined, ahora: number): Modelo {
   return a ? { ...m, agentes: { ...m.agentes, [agenteId as string]: { ...a, ultimaActividad: ahora } } } : m
 }
 
+const LARGO_DETALLE = 40
+
+// Qué pide el permiso, en pocas palabras: la primera línea del comando o el nombre del archivo.
+export function detalleDe(tool: string, input: unknown): string | undefined {
+  if (typeof input !== 'object' || input === null) return undefined
+  const i = input as { command?: unknown; file_path?: unknown }
+  if (tool === 'Bash' && typeof i.command === 'string') {
+    const linea = i.command.split('\n').map((l) => l.trim()).find((l) => l !== '') ?? ''
+    return linea.length > LARGO_DETALLE ? `${linea.slice(0, LARGO_DETALLE - 1)}…` : linea
+  }
+  if (typeof i.file_path === 'string') return i.file_path.split('/').at(-1)
+  return undefined
+}
+
 export function alPedirPermiso(
   m: Modelo,
-  p: { toolUseId: string; agenteId?: string; tool: string; ahora: number },
+  p: { toolUseId: string; agenteId?: string; tool: string; input?: unknown; ahora: number },
 ): Modelo {
+  const detalle = detalleDe(p.tool, p.input)
   return {
     ...m,
-    permisos: { ...m.permisos, [p.toolUseId]: { agenteId: p.agenteId, tool: p.tool, desde: p.ahora } },
+    permisos: {
+      ...m.permisos,
+      [p.toolUseId]: { agenteId: p.agenteId, tool: p.tool, ...(detalle ? { detalle } : {}), desde: p.ahora },
+    },
   }
 }
 

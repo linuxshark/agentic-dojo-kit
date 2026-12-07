@@ -57,7 +57,7 @@ El panel responde lo último y te avisa con toast, sonido y, si quieres, notific
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
-A la izquierda, el mapa braille: los archivos del paquete agrupados por carpeta, con la textura de su código; se
+A la izquierda, el mapa braille: cada carpeta en su recuadro y cada archivo en una cajita con la textura de su código; se
 encienden al editarse. Aparece en terminal con 84 columnas o más; más estrecho, o en escritorio, el panel queda solo
 con la columna de texto (detalle en [`dojo-dev-kit/README.md`](dojo-dev-kit/README.md#panel-del-paquete)).
 
@@ -166,8 +166,9 @@ rechazaste antes (se vuelve a ofrecer; no se guarda ningún «no»).
 
 Lo que queda en tu proyecto (el plugin no se edita):
 
-- `.claude/dojo/`: marca el proyecto como adoptado (activa el hook). Opcionalmente `proteger.json` para ampliar o
-  recortar la lista de comandos bloqueados, `<rol>.md` con notas para un solo rol, y `trinquete.json` +
+- `.claude/dojo/`: marca el proyecto como adoptado (activa los hooks). Opcionalmente `proteger.json` para ampliar o
+  recortar la lista de comandos bloqueados, `permisos.json` para apagar los permisos de los agentes vía el lead (ver
+  el README del plugin), `<rol>.md` con notas para un solo rol, y `trinquete.json` +
   `trinquete-baseline.json` si configuraste la máquina.
 - Seis secciones en tu `CLAUDE.md`: `## Stack`, `## Comandos`, `## Despliegue`, `## Archivos sensibles`,
   `## Irreversibles` y `## Documentos del paquete`. Si falta una, el agente lo dice y no inventa.
@@ -236,7 +237,7 @@ En la configuración del plugin (`dojo-dev-kit`):
 ```bash
 claude plugin test dojo-dev-kit                    # tests del panel
 claude plugin validate dojo-dev-kit
-node --test dojo-dev-kit/scripts/*.test.mjs dojo-dev-kit/hooks/proteger.test.mjs
+node --test dojo-dev-kit/scripts/*.test.mjs dojo-dev-kit/hooks/proteger.test.mjs dojo-dev-kit/hooks/permisos.test.mjs
 node dojo-dev-kit/scripts/generar-aviso.mjs        # regenera dojo-dev-kit/assets/aviso.wav
 ```
 

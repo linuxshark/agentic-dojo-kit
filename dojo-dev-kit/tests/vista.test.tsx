@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { modeloVacio } from '../hooks/modelo'
-import { dimensionesMapa } from '../hooks/vista'
+import { anchoColumna, dimensionesMapa } from '../hooks/vista'
 import { leerPlan } from '../hooks/plan'
 import type { Modelo } from '../hooks/modelo'
 
@@ -23,7 +23,7 @@ const SUPERFICIES = ['terminal', 'desktop'] as const
 const PLAN = '/p/docs/carrito/plan.md'
 const FORMA: Record<string, string> = {
   activo: 'activo-1',
-  modelo: 'modelo-2',
+  modelo: 'modelo-3',
   estado: 'estado-1',
   plan: 'plan-1',
   leido: 'leido-1',
@@ -427,14 +427,14 @@ test('con mapa, «Te necesitan» va completa a todo el ancho', async ($, on) => 
 
   const ui = await $.ui.mount({ ...PANE, props: ANCHO, surface: 'terminal' })
   expect(await ui.find({ type: 'Raster' })).toBeDefined()
-  expect((await ui.find({ type: 'Text', text: /Te necesitan/ }))?.text).toContain('backend espera un permiso (Bash)')
+  expect((await ui.find({ type: 'Text', text: /Te necesitan/ }))?.text).toContain('backend espera un permiso: Bash · ↓ elegir agente, Enter abrir')
   await ui.unmount()
 })
 
 test('dimensionesMapa: umbral de columnas y mínimo de filas', () => {
   expect(dimensionesMapa(83, 18, 0)).toBeUndefined()
-  expect(dimensionesMapa(120, 18, 0)).toEqual({ columnas: 85, filas: 15 })
-  expect(dimensionesMapa(120, 18, 2)).toEqual({ columnas: 85, filas: 13 })
+  expect(dimensionesMapa(120, 18, 0)).toEqual({ columnas: 120 - 38 - 1, filas: 15 })
+  expect(dimensionesMapa(120, 18, 2)).toEqual({ columnas: 120 - 38 - 1, filas: 13 })
   expect(dimensionesMapa(120, 8, 0)).toBeUndefined()
 })
 
@@ -458,6 +458,14 @@ test('un fallo del mapa no tumba el panel: queda el layout sin mapa', async ($, 
   await ui.unmount()
 })
 
+test('anchoColumna: crece con el terminal entre 34 y 56', () => {
+  expect(anchoColumna(84)).toBe(34)
+  expect(anchoColumna(120)).toBe(38)
+  expect(anchoColumna(150)).toBe(48)
+  expect(anchoColumna(400)).toBe(56)
+})
+
 test('dimensionesMapa: acota a lo que acepta un Raster (512 × 256)', () => {
   expect(dimensionesMapa(1000, 400, 0)).toEqual({ columnas: 512, filas: 256 })
+  expect(dimensionesMapa(500, 400, 0)).toEqual({ columnas: 500 - 56 - 1, filas: 256 })
 })

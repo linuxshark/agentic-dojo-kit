@@ -140,6 +140,14 @@ molesta, usa `quitar` en `proteger.json`.
 - Si el archivo no se puede leer o tiene tipos malos, se usa la lista por defecto y se avisa por stderr. Nunca se
   desactiva por error.
 
+### Permisos de los agentes
+
+Un agente del team corre sin preguntar solo lo que declara `## Comandos` (más una base de solo lectura); lo demás se lo
+pide al lead, que lo corre en tu sesión principal y ahí lo apruebas o rechazas. Por eso conviene que `## Comandos`
+tenga los comandos de test, lint y gate tal como se escriben, y commiteado: solo cuenta el `CLAUDE.md` de `HEAD`. Una
+línea vale tal cual; termínala en ` …` si debe aceptar argumentos (`npm test …`). Detalle y `permisos.json` en el
+README del plugin.
+
 ### Notas por rol (opcional)
 
 `.claude/dojo/<rol>.md` (`backend.md`, `frontend.md`, `qa.md`, `security.md`, `deployment.md`): lo que solo le importa
