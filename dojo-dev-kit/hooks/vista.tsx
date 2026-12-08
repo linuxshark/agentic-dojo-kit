@@ -110,7 +110,14 @@ const terminado = (estado: string) => ['completed', 'failed', 'killed'].includes
 
 // El mapa cabe si el panel es ancho y deja al menos MIN_FILAS para él tras cabecera, riel, línea y alertas.
 export const UMBRAL_COLUMNAS = 84
-const ANCHO_COLUMNA = 34
+// La columna junto al mapa crece con el terminal: un 32 % del ancho, entre 34 y 56 columnas.
+const COLUMNA_MIN = 34
+const COLUMNA_MAX = 56
+const COLUMNA_FRACCION = 0.32
+
+export function anchoColumna(columnas: number): number {
+  return Math.min(Math.max(Math.round(columnas * COLUMNA_FRACCION), COLUMNA_MIN), COLUMNA_MAX)
+}
 const MIN_FILAS = 6
 const FILAS_CABECERA = 3
 
@@ -123,7 +130,7 @@ export function dimensionesMapa(
   const filas = filasCuerpo - FILAS_CABECERA - alertas
   if (filas < MIN_FILAS) return undefined
   // Lo más que acepta un Raster: 512 columnas por 256 filas.
-  return { columnas: Math.min(columnas - ANCHO_COLUMNA - 1, 512), filas: Math.min(filas, 256) }
+  return { columnas: Math.min(columnas - anchoColumna(columnas) - 1, 512), filas: Math.min(filas, 256) }
 }
 
 const PALETAS = { oscura: OSCURA, clara: CLARA } as const
@@ -195,7 +202,7 @@ export function dibujar(
   }
   const entrada = mapa?.entrada
   alMapa?.(entrada)
-  const ancho = entrada ? ANCHO_COLUMNA : columnas
+  const ancho = entrada ? anchoColumna(columnas) : columnas
 
   // Título de sección con su resumen y una línea fina hasta el borde (solo en terminal).
   const seccion = (titulo: string, nota: string) => (
@@ -320,7 +327,7 @@ export function dibujar(
         {alertas}
         <Box flexDirection="row">
           <Raster key="mapa" columns={entrada.columnas} rows={entrada.filas} cells={mapa!.celdas} />
-          <Box flexDirection="column" width={ANCHO_COLUMNA} marginLeft={1}>
+          <Box flexDirection="column" width={ancho} marginLeft={1}>
             {enCurso && (
               <Text color="inactive" wrap="truncate-start">
                 {enCurso}

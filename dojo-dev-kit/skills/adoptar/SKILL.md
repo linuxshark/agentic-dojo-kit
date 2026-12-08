@@ -202,7 +202,9 @@ La entrevista no escribe nada: lo que responde la persona solo cambia el borrado
   (`package.json` → `<gestor> run <nombre>`, con `npm` si no hay gestor; `Makefile` → `make <objetivo>`; `justfile` →
   `just <receta>`; `Taskfile.yml` → `task <tarea>`; scripts de `pyproject.toml` → su nombre), con el comando literal
   como comentario. Añade `node scripts/trinquete.mjs` si el trinquete quedó configurado. Nada que no salga de la detección:
-  lo que falta (gate, tests por dominio) va con `<!-- completar -->`.
+  lo que falta (gate, tests por dominio) va con `<!-- completar -->`. Los de test y lint terminan en ` …` (aceptan
+  argumentos, como un archivo); los demás van tal cual. Es lo que los agentes corren sin preguntar (hook
+  `permisos.mjs`, ver el README del plugin), y solo cuenta una vez commiteado.
 - `## Despliegue`, `## Archivos sensibles`, `## Irreversibles`, `## Documentos del paquete`: la plantilla de
   `docs/adoptar.md` del kit, rellena con las respuestas de la entrevista y `<!-- completar -->` en lo que quede.
 

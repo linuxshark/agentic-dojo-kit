@@ -81,7 +81,12 @@ function conEtiqueta(e: EntradaCuadro, ahora: number) {
   )
 }
 
-function contorno(l: Lienzo, r: Rect, color: number, paso: number) {
+export function contorno(l: Lienzo, r: Rect, color: number, paso: number) {
+  // Un archivo de 1 punto de ancho o de alto no tiene bordes que trazar: queda su punto, nunca desaparece.
+  if (r.w < 2 || r.h < 2) {
+    if (r.w > 0 && r.h > 0) l.punto(r.x, r.y, color)
+    return
+  }
   for (let x = r.x; x < r.x + r.w - 1; x += paso) {
     l.punto(x, r.y, color)
     l.punto(x, r.y + r.h - 2, color)
@@ -118,6 +123,24 @@ function destello(l: Lienzo, r: Rect, edad: number, base: number, fondo: number)
   }
 }
 
+// Recuadro de una carpeta en celdas: `╭─ nombre ─╮`, lados `│` y `╰──╯`. El nombre largo se corta con «…».
+function marco(l: Lienzo, r: Rect, nombre: string, p: Paleta) {
+  const [col, fila, ancho, alto] = [r.x / 2, r.y / 4, r.w / 2, r.h / 4]
+  const cabe = ancho - 5
+  const n = nombre.length <= cabe ? nombre : cabe >= 2 ? `…${nombre.slice(-(cabe - 1))}` : ''
+  if (n === '') l.texto(col, fila, `╭${'─'.repeat(ancho - 2)}╮`, p.linea)
+  else {
+    l.texto(col, fila, '╭─ ', p.linea)
+    l.texto(col + 3, fila, n, p.nombre)
+    l.texto(col + 3 + n.length, fila, ` ${'─'.repeat(ancho - 5 - n.length)}╮`, p.linea)
+  }
+  for (let f = fila + 1; f < fila + alto - 1; f++) {
+    l.texto(col, f, '│', p.linea)
+    l.texto(col + ancho - 1, f, '│', p.linea)
+  }
+  l.texto(col, fila + alto - 1, `╰${'─'.repeat(ancho - 2)}╯`, p.linea)
+}
+
 export function cuadro(e: EntradaCuadro, ahora: number): string {
   const { paleta: p, modelo: m } = e
   const l = new Lienzo(e.columnas, e.filas, p.papel)
@@ -128,12 +151,18 @@ export function cuadro(e: EntradaCuadro, ahora: number): string {
   // El destello se apaga hacia el gris tenue: el papel puede ser el color por defecto, que no se mezcla.
   const fondo = p.tenue
 
+  // Marcos antes que los archivos: sus celdas son texto y los puntos no las pisan.
+  for (const g of u.grupos) if (g.marco) marco(l, g.rect, g.nombre, p)
+
   for (const { ruta, rect } of u.archivos) {
     let color = e.hechos.includes(ruta) ? p.hecho : m.editados.includes(ruta) ? p.editado : p.tenue
     if (e.movimiento && pulsando.has(ruta) && Math.floor(ahora / 300) % 2 === 0) color = mezcla(color, 0xffffff, 0.35)
     const perfil = e.perfiles[ruta]
-    if (perfil && perfil.filas.length > 0) textura(l, rect, perfil, color)
-    else contorno(l, rect, color, perfil === null ? 2 : 1)
+    if (perfil && perfil.filas.length > 0) {
+      // Cajita: contorno del archivo y su textura dentro; si no cabe, solo el contorno.
+      contorno(l, rect, color, 1)
+      if (rect.w >= 4 && rect.h >= 4) textura(l, { x: rect.x + 1, y: rect.y + 1, w: rect.w - 2, h: rect.h - 2 }, perfil, color)
+    } else contorno(l, rect, color, perfil === null ? 2 : 1)
   }
   if (e.movimiento)
     for (const { ruta, rect } of u.archivos) {
@@ -142,6 +171,7 @@ export function cuadro(e: EntradaCuadro, ahora: number): string {
     }
 
   for (const g of u.grupos) {
+    if (g.marco) continue
     const col = g.rect.x / 2
     const ancho = g.rect.w / 2
     const nombre = g.nombre.length > ancho - 1 ? `…${g.nombre.slice(-(ancho - 2))}` : g.nombre

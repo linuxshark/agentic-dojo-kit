@@ -2,7 +2,7 @@
 // Las cajas van en puntos braille: 2 por columna y 4 por fila del terminal.
 
 export type Rect = { x: number; y: number; w: number; h: number }
-export type Ubicado = { grupos: { nombre: string; rect: Rect }[]; archivos: { ruta: string; rect: Rect }[] }
+export type Ubicado = { grupos: { nombre: string; rect: Rect; marco: boolean }[]; archivos: { ruta: string; rect: Rect }[] }
 
 type Flotante = { x: number; y: number; w: number; h: number }
 
@@ -89,6 +89,8 @@ function nombres(carpetas: string[]): string[] {
 }
 
 const ALTO_NOMBRE = 4
+// Tamaño mínimo, en celdas, de un grupo que lleva marco: con menos, el marco se come el cuerpo.
+export const MARCO_MIN = { columnas: 4, filas: 3 }
 
 export function ubicar(archivos: { ruta: string; peso: number }[], caja: Rect, maxGrupos = 8): Ubicado {
   const grupos = new Map<string, { ruta: string; peso: number }[]>()
@@ -111,8 +113,12 @@ export function ubicar(archivos: { ruta: string; peso: number }[], caja: Rect, m
   const salida: Ubicado = { grupos: [], archivos: [] }
   carpetas.forEach((c, i) => {
     const rect = rectsGrupo[i]!
-    salida.grupos.push({ nombre: etiquetas[i]!, rect })
-    const cuerpo = { x: rect.x, y: rect.y + ALTO_NOMBRE, w: rect.w, h: Math.max(rect.h - ALTO_NOMBRE, 0) }
+    const marco = rect.w / 2 >= MARCO_MIN.columnas && rect.h / 4 >= MARCO_MIN.filas
+    salida.grupos.push({ nombre: etiquetas[i]!, rect, marco })
+    // Con marco, el cuerpo queda 1 celda dentro por los cuatro lados; sin él, debajo de la fila del nombre.
+    const cuerpo = marco
+      ? { x: rect.x + 2, y: rect.y + 4, w: rect.w - 4, h: rect.h - 8 }
+      : { x: rect.x, y: rect.y + ALTO_NOMBRE, w: rect.w, h: Math.max(rect.h - ALTO_NOMBRE, 0) }
     const propios = grupos.get(c)!
     squarify(propios.map((a) => a.peso), cuerpo).forEach((r, k) => salida.archivos.push({ ruta: propios[k]!.ruta, rect: r }))
   })

@@ -113,7 +113,14 @@ function alertasDe(
     lista.push({ causa, nivel: 'intervenir', texto, push })
 
   for (const [id, p] of Object.entries(modelo.permisos))
-    intervenir(`permiso:${id}`, `${nombreDe(modelo, p.agenteId)} espera un permiso (${p.tool})`, true)
+    intervenir(
+      `permiso:${id}`,
+      // El permiso de un agente espera en su vista: se dice qué pide y cómo llegar a él.
+      `${nombreDe(modelo, p.agenteId)} espera un permiso: ${p.tool}${p.detalle ? ` «${p.detalle}»` : ''}${
+        p.agenteId !== undefined ? ' · ↓ elegir agente, Enter abrir' : ''
+      }`,
+      true,
+    )
   for (const [id, p] of Object.entries(modelo.preguntas))
     intervenir(`pregunta:${id}`, `${nombreDe(modelo, p.agenteId)} te hace una pregunta`, true)
 

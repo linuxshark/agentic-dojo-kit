@@ -40,7 +40,7 @@ preguntas sin leer el chat: **¿me necesitan?** y **¿van bien?**
 ```
 
 **Mapa braille** (solo en terminal, con el panel en el bloque sobre el prompt y al menos 84 columnas): los archivos
-del paquete como treemap por carpeta, cada uno con la textura de su código (sangría y largo de cada línea).
+del paquete como treemap por carpeta, cada carpeta en un recuadro y cada archivo en una cajita con la textura de su código (sangría y largo de cada línea).
 
 - Entran los editados desde que se encendió el mod, lo ya cambiado en `git status` que el plan nombra o vive en una
   carpeta que el plan nombra, y las rutas del plan que existen. Lo demás no entra: archivos sueltos serían ruido.
@@ -93,6 +93,28 @@ si falla, el comando sigue igual.
   desactiva la lista. Ilegible o con tipos malos: lista por defecto y aviso por stderr.
 - Es una red contra descuidos: `sh -c`, `xargs`, alias y `$(…)` quedan fuera de su alcance. Si el propio hook falla,
   avisa y no bloquea.
+
+## Permisos de los agentes
+
+`hooks/permisos.mjs` corre antes de cada `Bash` de un agente del team (la entrada trae `agent_id`) para que la persona
+dueña apruebe o rechace solo desde la sesión principal:
+
+- **Corre sin preguntar** si cada segmento del comando es una línea del bloque ```` ```bash ```` (o `sh`, `shell`) de
+  `## Comandos` del `CLAUDE.md` **commiteado** (`HEAD:CLAUDE.md`: lo que un agente agregue sin commitear no cuenta), o
+  de la base de solo lectura (`git status`, `git diff`, `git log`, `git show`, `ls`, `pwd`, `head`, `tail`, `wc`,
+  `grep`, con argumentos).
+- Una línea declarada vale **tal cual**; si termina en ` …` (o ` ...`), acepta argumentos detrás: `npm test …` permite
+  `npm test -- src/a.test.ts`.
+- `2>&1` se tolera. Nunca se autoaprueban `>`, `<`, `$…`, `(…)`, `{…}`, `` `…` ``, la barra invertida con salto de
+  línea, una variable delante (`VAR=x cmd`), opciones globales de git (`git -c`, `git -C`…), opciones de git que
+  escriben o ejecutan (`--output`, `--ext-diff`, `--textconv`, `--no-index`…) ni ningún `git` si la config de git
+  define `diff.external`, `core.fsmonitor` o un `textconv`/`command` de diff.
+- **Lo demás se niega** con un motivo que le dice al agente que se lo pida al lead. El lead lo corre en la sesión
+  principal (ver `skills/implementa-paquete/SKILL.md`) y la persona ve el diálogo de permiso de siempre.
+- En la sesión principal no decide nada. Solo actúa si existe `.claude/dojo/`. `proteger.mjs` sigue bloqueando aunque
+  el comando esté declarado.
+- `.claude/dojo/permisos.json` (`{ "desactivado": true }`) lo apaga; inválido → aviso por stderr y sigue activo. Si el
+  propio hook falla, avisa y no decide: manda el flujo normal de permisos.
 
 ## Opciones
 
@@ -200,6 +222,6 @@ quedó vieja comparando su contenido sin la marca.
 ```bash
 claude plugin test dojo-dev-kit        # tests del mod
 claude plugin validate dojo-dev-kit
-node --test dojo-dev-kit/scripts/*.test.mjs dojo-dev-kit/hooks/proteger.test.mjs
+node --test dojo-dev-kit/scripts/*.test.mjs dojo-dev-kit/hooks/proteger.test.mjs dojo-dev-kit/hooks/permisos.test.mjs
 node dojo-dev-kit/scripts/generar-aviso.mjs   # regenera assets/aviso.wav
 ```

@@ -21,7 +21,7 @@ test('squarify: un solo peso es la caja entera', () => {
   expect(squarify([5], { x: 2, y: 4, w: 10, h: 8 })).toEqual([{ x: 2, y: 4, w: 10, h: 8 }])
 })
 
-test('ubicar: agrupa por carpeta y deja la fila de nombre libre', () => {
+test('ubicar: con marco, los archivos quedan 1 celda dentro del grupo', () => {
   const caja = { x: 0, y: 0, w: 120, h: 56 }
   const u = ubicar(
     [
@@ -36,12 +36,28 @@ test('ubicar: agrupa por carpeta y deja la fila de nombre libre', () => {
   for (const g of u.grupos) {
     expect(g.rect.y % 4).toBe(0)
     expect(g.rect.x % 2).toBe(0)
+    expect(g.marco).toBe(true)
   }
   for (const a of u.archivos) {
     const g = u.grupos.find((x) => x.nombre === a.ruta.split('/').at(-2))!
-    expect(dentro(a.rect, g.rect)).toBe(true)
+    expect(a.rect.x).toBeGreaterThanOrEqual(g.rect.x + 2)
     expect(a.rect.y).toBeGreaterThanOrEqual(g.rect.y + 4)
+    expect(a.rect.x + a.rect.w).toBeLessThanOrEqual(g.rect.x + g.rect.w - 2)
+    expect(a.rect.y + a.rect.h).toBeLessThanOrEqual(g.rect.y + g.rect.h - 4)
   }
+})
+
+test('ubicar: grupo menor que el umbral no lleva marco y deja la fila de nombre', () => {
+  const u = ubicar([{ ruta: 'src/a.ts', peso: 1 }], { x: 0, y: 0, w: 6, h: 8 })
+  expect(u.grupos[0]!.marco).toBe(false)
+  expect(u.archivos[0]!.rect.y).toBeGreaterThanOrEqual(4)
+})
+
+test('ubicar: grupo justo en el umbral lleva marco y cuerpo no negativo', () => {
+  const u = ubicar([{ ruta: 'src/a.ts', peso: 1 }], { x: 0, y: 0, w: 8, h: 12 })
+  expect(u.grupos[0]!.marco).toBe(true)
+  expect(u.archivos[0]!.rect.w).toBeGreaterThanOrEqual(0)
+  expect(u.archivos[0]!.rect.h).toBeGreaterThanOrEqual(0)
 })
 
 test('ubicar: nombres repetidos de carpeta se distinguen con su padre', () => {

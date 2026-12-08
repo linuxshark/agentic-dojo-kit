@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
-import { DEFECTO } from '../hooks/braille'
-import { MAX_ARCHIVOS, OSCURA, cuadro, hayMovimiento, porLeer, seleccion } from '../hooks/mapa'
+import { DEFECTO, Lienzo } from '../hooks/braille'
+import { MAX_ARCHIVOS, OSCURA, contorno, cuadro, hayMovimiento, porLeer, seleccion } from '../hooks/mapa'
 import type { EntradaCuadro } from '../hooks/mapa'
 import { modeloVacio } from '../hooks/modelo'
 import type { Modelo } from '../hooks/modelo'
@@ -75,6 +75,42 @@ test('cuadro: editado en color editado, sin tocar en tenue, hecho en verde', () 
 
 test('cuadro: el nombre de la carpeta va en el mapa', () => {
   expect(colores(entrada()).texto).toContain('carrito')
+})
+
+test('cuadro: la carpeta lleva marco con esquinas y su nombre arriba', () => {
+  const { texto } = colores(entrada())
+  for (const esquina of ['╭', '╮', '╰', '╯']) expect(texto).toContain(esquina)
+  expect(texto).toContain('╭─ carrito ─')
+})
+
+test('cuadro: nombre largo se trunca dentro del marco', () => {
+  const ruta = 'src/una-carpeta-de-nombre-larguisimo-de-verdad/x.ts'
+  const { texto } = colores(entrada(() => {}, { columnas: 14, archivos: [ruta], perfiles: { [ruta]: PERFIL } }))
+  const fila0 = texto.slice(0, 14)
+  expect(fila0.endsWith('╮')).toBe(true)
+  expect(fila0).toContain('…')
+})
+
+test('cuadro: marco angosto sin lugar para el nombre no se desborda', () => {
+  const { texto } = colores(entrada(() => {}, { columnas: 6 }))
+  expect(texto.slice(0, 6)).toBe('╭────╮')
+})
+
+test('contorno: un archivo de 1 punto de ancho o de alto deja su punto y no pinta al vecino', () => {
+  // Lienzo 3×2 celdas; el rect cae en la celda (1, 1). Cualquier punto fuera de esa celda es una fuga.
+  for (const r of [{ x: 2, y: 4, w: 1, h: 3 }, { x: 2, y: 4, w: 3, h: 1 }]) {
+    const l = new Lienzo(3, 2, DEFECTO)
+    contorno(l, r, 0xabcdef, 1)
+    const c = l.celdas()
+    for (let k = 0; k < 6; k++) expect(esBraille(c[3 * k]!)).toBe(k === 4)
+  }
+})
+
+test('cuadro: archivo chico conserva su contorno', () => {
+  const archivos = Array.from({ length: 30 }, (_, i) => `src/carrito/a${i}.ts`)
+  const { fg, texto } = colores(entrada(() => {}, { columnas: 20, filas: 6, archivos, perfiles: {} }))
+  expect(fg.has(OSCURA.tenue)).toBe(true)
+  expect(texto).toContain('╭')
 })
 
 test('cuadro: etiqueta del agente sobre su último editado', () => {

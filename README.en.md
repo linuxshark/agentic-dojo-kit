@@ -61,7 +61,7 @@ in Spanish):
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
-On the left, the braille map: the package files grouped by folder, each with the texture of its code; they light up
+On the left, the braille map: each folder in its own frame and each file in a small box with the texture of its code; they light up
 when edited. It shows in a terminal with 84 columns or more; narrower, or on desktop, the panel keeps only the text
 column (details in [`dojo-dev-kit/README.md`](dojo-dev-kit/README.md#panel-del-paquete)).
 
@@ -171,8 +171,9 @@ offers what's pending: what changed and what you declined before (it's offered a
 
 What stays in your project (the plugin itself is never edited):
 
-- `.claude/dojo/`: marks the project as adopted (activates the hook). Optionally `proteger.json` to extend or trim the
-  list of blocked commands, `<role>.md` with notes for a single role, and `trinquete.json` + `trinquete-baseline.json`
+- `.claude/dojo/`: marks the project as adopted (activates the hooks). Optionally `proteger.json` to extend or trim the
+  list of blocked commands, `permisos.json` to turn off agent permissions through the lead (see the plugin README),
+  `<role>.md` with notes for a single role, and `trinquete.json` + `trinquete-baseline.json`
   if you configured the machine.
 - Six sections in your `CLAUDE.md`: `## Stack`, `## Comandos`, `## Despliegue`, `## Archivos sensibles`,
   `## Irreversibles` and `## Documentos del paquete`. If one is missing, the agent says so and doesn't make things up.
@@ -242,7 +243,7 @@ In the plugin settings (`dojo-dev-kit`):
 ```bash
 claude plugin test dojo-dev-kit                    # panel tests
 claude plugin validate dojo-dev-kit
-node --test dojo-dev-kit/scripts/*.test.mjs dojo-dev-kit/hooks/proteger.test.mjs
+node --test dojo-dev-kit/scripts/*.test.mjs dojo-dev-kit/hooks/proteger.test.mjs dojo-dev-kit/hooks/permisos.test.mjs
 node dojo-dev-kit/scripts/generar-aviso.mjs        # regenerates dojo-dev-kit/assets/aviso.wav
 ```
 
